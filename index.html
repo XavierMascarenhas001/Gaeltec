@@ -1409,6 +1409,13 @@ img.gx-ticon{display:block;width:100%;height:100%;object-fit:contain;filter:drop
 #gh-home .gx-w3w{color:#ff6b6b;font-weight:700;text-decoration:none}
 #gh-home .gx-w3w:hover{text-decoration:underline}
 #gh-home .gx-gmap{font-size:11px;color:#8fd0ff;margin-left:6px}
+#gh-home .gx-amsub{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#9bb5c0;margin:12px 0 6px}
+#gh-home .gx-amico[data-t="XLSX"],#gh-home .gx-amico[data-t="XLSM"],#gh-home .gx-amico[data-t="XLS"],#gh-home .gx-amico[data-t="CSV"]{background:#1e7d4b}
+#gh-home .gx-amico[data-t="DOCX"],#gh-home .gx-amico[data-t="DOC"]{background:#2b5797}
+#gh-home .gx-amico[data-t="MSG"],#gh-home .gx-amico[data-t="EML"]{background:#0f6cbd}
+#gh-home .gx-amico[data-t="PNG"],#gh-home .gx-amico[data-t="JPG"],#gh-home .gx-amico[data-t="JPEG"]{background:#7d3c98}
+#gh-home .gx-amother{display:grid;place-items:center;align-content:center;gap:10px;color:#e6f0f5;text-align:center;padding:30px}
+#gh-home .gx-amother p{color:#cfd8dc;margin:0}
 </style>
 </head>
 <body>
@@ -4668,6 +4675,7 @@ function homeMapEl(opts = {}){
   function renderDay(){
     const box = q(".gh-daybox"), det = dayDet(HM.day);
     if (!HM.data || HM.data.need_password || !FILES.outages){ box.innerHTML = ""; return; }
+    try { AccessMaps.prefetch(outs.flatMap(o => (o.d && o.d.folders) || [])); } catch(e){}
     const tot = {poles: 0, tx: 0, noja: 0, soule: 0, absw: 0}, seen = new Set();
     outs.forEach(o => (o.d ? o.d.parts : []).forEach(p => { if (seen.has(p.mkey)) return; seen.add(p.mkey);
       tot.poles += +p.poles || 0; tot.noja += +p.noja || 0; tot.soule += +p.soule || 0; tot.absw += +p.absw || 0;
@@ -4833,7 +4841,7 @@ function homeMapEl(opts = {}){
                 ${row("PTE", esc(g.pte))}${row("Contact Point", esc(g.contact))}
                 ${row("What3words", w ? `<a class="gx-w3w" href="https://what3words.com/${encodeURIComponent(w).replace(/%2E/gi, ".")}" target="_blank" rel="noopener">///${esc(w)}</a>` : "")}
               </div></div>`; }).join("")}</div>` : ""}
-        <h4>Access maps</h4><div class="gx-am"></div>
+        <h4>Access maps &amp; PowerOn</h4><div class="gx-am"></div>
         ${(d.generators || []).length || (d.battery || []).length ? `<h4>Generators &amp; battery pods</h4><div class="gx-checks">${row("Generators", (d.generators || []).map(esc).join("<br>"))}${row("Battery pods", (d.battery || []).map(esc).join("<br>"))}</div>` : ""}
         ${(d.genPdfs || []).length ? `<h4>Generator PDFs</h4><ul class="gx-list">${d.genPdfs.map(g => `<li>${esc(g)}</li>`).join("")}</ul>` : ""}
         ${segs ? `<h4>Master segments</h4><ul class="gx-list">${segs}</ul>` : ""}
@@ -5826,36 +5834,110 @@ const AccessMaps = (() => {
   const getPref = () => { try { return localStorage.getItem(PREF) === "wz" ? "wz" : "am"; } catch(e){ return "am"; } };
   const setPref = v => { try { localStorage.setItem(PREF, v); } catch(e){} };
   const KINDS = {am: {title: "Access Maps Returned", names: () => AM_DIRS}, wz: {title: "Workpack Zones", names: () => WZ_DIRS}};
-  /* look only where the maps live: the "Access Maps Returned" or "Workpack Zones" folder (2 levels deep) */
-  async function find(dir, pref){
-    const order = pref === "wz" ? ["wz", "am"] : ["am", "wz"];
-    for (const k of order){
-      const sd = await _findDir(dir, KINDS[k].names(), 2);
-      if (!sd) continue;
-      const files = [];
-      const walk = async (d, rel, depth) => {
-        let kids = []; try { kids = await _ls(d); } catch(e){ return; }
-        for (const c of kids){
-          if (_skipName(c.name)) continue;
-          if (c.kind === "file" && EXT.test(c.name)) files.push({h: c, rel: rel + c.name});
-          else if (c.kind === "directory" && depth < 2) await walk(c, rel + c.name + "/", depth + 1);
-        }
-      };
-      await walk(sd[0], "", 0);
-      if (files.length) return {kind: k, used: KINDS[k].title, files, fallback: k !== order[0]};
+  /* ---- fast scan of one outage folder ----
+     - every folder is listed at most once per scan, folders on the same level are listed in parallel
+     - the maps come first (shown as soon as found); the PowerOn search only goes deeper if needed
+     - results are kept in memory only (never written to disk/browser storage) and dropped on
+       "Forget the folder", the 30-minute privacy clear and when the page closes */
+  const MEM = new Map();                       // "<folder path>" -> Promise<scan>
+  let ROOTKIDS = null;
+  const POOL = 8;
+  const pool = async (arr, fn) => { const out = new Array(arr.length); let i = 0;
+    await Promise.all(Array.from({length: Math.min(POOL, arr.length)}, async () => { while (i < arr.length){ const k = i++; try { out[k] = await fn(arr[k]); } catch(e){ out[k] = null; } } }));
+    return out; };
+  const lsRaw = async d => { const out = []; try { for await (const x of d.values()) out.push(x); } catch(e){} return out; };
+  const isPO = n => /^\s*power[\s_-]*on/i.test(n) && !/^~\$/.test(n);
+  const kindOf = n => { const k = _nn(n); return AM_DIRS.has(k) ? "am" : WZ_DIRS.has(k) ? "wz" : null; };
+  const byName = (a, b) => _lc(a.rel) < _lc(b.rel) ? -1 : 1;
+  async function mapsIn(dirH){                 // pdf/images inside a maps folder, 2 levels, parallel
+    const files = []; let level = [[dirH, ""]];
+    for (let depth = 0; depth <= 2 && level.length; depth++){
+      const lists = await pool(level, ([d]) => lsRaw(d)), next = [];
+      lists.forEach((kids, i) => (kids || []).forEach(c => { if (_skipName(c.name)) return;
+        const rel = level[i][1] + c.name;
+        if (c.kind === "file"){ if (EXT.test(c.name)) files.push({h: c, rel}); }
+        else if (depth < 2) next.push([c, rel + "/"]); }));
+      level = next;
     }
-    return {kind: null, files: []};
+    return files.sort(byName);
   }
+  async function resolve(r, f){
+    const parts = String(f).replace(/^\\\\/, "").split(/[\\/]+/).filter(Boolean), lp = parts.map(_lc);
+    const walk = async st => { let d = r; for (const p of parts.slice(st)){ try { d = await d.getDirectoryHandle(p); } catch(e){ return null; } } return d; };
+    const i = lp.lastIndexOf(_lc(r.name));
+    if (i >= 0){ const d = await walk(i + 1); if (d) return d; }
+    for (let k = parts.length - 1; k >= 0; k--){        // try each path part as a direct child of the chosen folder
+      let ok = false; try { await r.getDirectoryHandle(parts[k]); ok = true; } catch(e){}
+      if (ok){ const d = await walk(k); if (d) return d; }
+    }
+    if (!ROOTKIDS) ROOTKIDS = new Set((await lsRaw(r)).filter(x => x.kind === "directory").map(x => _lc(x.name)));
+    return _resolveFolder(r, f, ROOTKIDS);               // the original (slower) look-up as a last resort
+  }
+  /* one outage folder -> {maps: {am:[], wz:[]}, pons:[], missing} ; onMaps fires as soon as the maps are known */
+  function scan(r, f, onMaps){
+    const key = _lc(f);
+    if (MEM.has(key)){ const p = MEM.get(key); if (onMaps) p.then(x => onMaps(x)); return p; }
+    const p = (async () => {
+      const d = await resolve(r, f);
+      if (!d) return {missing: true, maps: {am: [], wz: []}, pons: []};
+      const res = {missing: false, maps: {am: [], wz: []}, pons: []};
+      const mapDirs = {am: null, wz: null};
+      let level = [[d, ""]], mapsSent = false;
+      const sendMaps = async () => {
+        if (mapsSent) return; mapsSent = true;
+        const [am, wz] = await Promise.all([mapDirs.am ? mapsIn(mapDirs.am) : [], mapDirs.wz ? mapsIn(mapDirs.wz) : []]);
+        res.maps = {am, wz};
+        if (onMaps) onMaps(res, true);
+      };
+      let mapsP = null;
+      for (let depth = 0; depth <= 2 && level.length; depth++){
+        const lists = await pool(level, ([x]) => lsRaw(x)), next = [];
+        lists.forEach((kids, i) => (kids || []).forEach(c => { if (_skipName(c.name)) return;
+          const rel = level[i][1] + c.name;
+          if (c.kind === "file"){ if (isPO(c.name)) res.pons.push({h: c, rel}); return; }
+          const k = kindOf(c.name);
+          if (k){ if (depth < 2 && !mapDirs[k]) mapDirs[k] = c; return; }   // maps folders aren't searched for PowerOn
+          if (depth < 2) next.push([c, rel + "/"]);
+        }));
+        // maps folders sit at most one level down: once both are found (or level 1 is done) show the maps straight away
+        if (!mapsP && ((mapDirs.am && mapDirs.wz) || depth >= 1)) mapsP = sendMaps();
+        if (res.pons.length && mapsP && depth >= 1) break;   // PowerOn found – no need to dig deeper
+        level = next;
+      }
+      if (!mapsP) mapsP = sendMaps();
+      await mapsP;
+      res.pons.sort(byName);
+      return res;
+    })();
+    MEM.set(key, p);
+    p.catch(() => MEM.delete(key));
+    return p;
+  }
+  function clearMem(){ MEM.clear(); ROOTKIDS = null; if (viewer) viewer.close(); }
+  window.addEventListener("pagehide", clearMem);
+  try { const r0 = PY.reset; PY.reset = function(){ clearMem(); return r0.apply(this, arguments); }; } catch(e){}   // the 30-minute privacy clear
+  /* warm-up: when a day is shown and the folder is already allowed, look in its outage folders in the background */
+  async function prefetch(folders){
+    try {
+      folders = [...new Set((folders || []).filter(f => f && !/^(https?|mailto|ftp):/i.test(f)))].filter(f => !MEM.has(_lc(f)));
+      if (!folders.length) return;
+      const r = await root(false); if (!r) return;
+      await pool(folders, f => scan(r, f));
+    } catch(e){}
+  }
+  const badge = n => { const e = (n.match(/\.([a-z0-9]+)$/i) || [, "FILE"])[1].toUpperCase(); return e.length > 4 ? "FILE" : e; };
   let viewer = null;
   async function show(item, host){
-    const file = await item.h.getFile(), url = URL.createObjectURL(file), pdf = /\.pdf$/i.test(file.name);
+    const file = await item.h.getFile(), url = URL.createObjectURL(file), pdf = /\.pdf$/i.test(file.name), img = /\.(png|jpe?g|webp|gif|bmp)$/i.test(file.name);
     if (viewer) viewer.close();
-    const v = h(`<div class="gx-amview" role="dialog" aria-label="Access map"><div class="gx-amhd"><b></b><span class="gx-amsp"></span>
-      <a class="btn sm" target="_blank" rel="noopener">Open in a new tab</a><button class="btn sm gx-amx">✕ Close</button></div>
-      <div class="gx-ambody">${pdf ? `<iframe title="Access map"></iframe>` : `<img alt="Access map">`}</div></div>`);
-    $("b", v).textContent = item.rel;
-    $("a", v).href = url;
-    if (pdf) $("iframe", v).src = url + "#view=FitH&toolbar=1"; else $("img", v).src = url;
+    const v = h(`<div class="gx-amview" role="dialog" aria-label="Document"><div class="gx-amhd"><b></b><span class="gx-amsp"></span>
+      <a class="btn sm gx-amopen" target="_blank" rel="noopener">${pdf || img ? "Open in a new tab" : "Open / download"}</a><button class="btn sm gx-amx">✕ Close</button></div>
+      <div class="gx-ambody">${pdf ? `<iframe title="Document"></iframe>` : img ? `<img alt="Document">` : `<div class="gx-amother"><b></b><p>This type of file opens in its own program (Excel, Word, Outlook…).</p><a class="btn gx-amdl">⬇ Open / download</a></div>`}</div></div>`);
+    $(".gx-amhd b", v).textContent = item.rel;
+    $(".gx-amopen", v).href = url;
+    if (pdf) $("iframe", v).src = url + "#view=FitH&toolbar=1";
+    else if (img) $("img", v).src = url;
+    else { $(".gx-amother b", v).textContent = file.name; const dl = $(".gx-amdl", v); dl.href = url; dl.download = file.name; $(".gx-amopen", v).download = file.name; }
     host.append(v);
     v.animate([{opacity: 0, transform: "scale(.96)"}, {opacity: 1, transform: "none"}], {duration: 260, easing: "cubic-bezier(.2,.8,.2,1)"});
     const key = e => { if (e.key === "Escape"){ e.stopImmediatePropagation(); close(); } };
@@ -5880,42 +5962,56 @@ const AccessMaps = (() => {
       }
       const pref = getPref();
       box.innerHTML = `<p class="gx-amnote">Looking in ${esc(KINDS[pref].title)}…</p>`;
-      const items = [];
-      let missing = 0, used = new Set(), fell = false;
-      const kids = new Set((await _ls(r)).filter(x => x.kind === "directory").map(x => _lc(x.name)));
-      for (const f of folders){
-        const d = await _resolveFolder(r, f, kids);
-        if (!d){ missing++; continue; }
-        const res = await find(d, pref);
-        res.files.forEach(x => items.push(x));
-        if (res.used) used.add(res.used);
-        if (res.fallback) fell = true;
-      }
-      const seg = `<div class="seg gx-amseg">${Object.entries(KINDS).map(([k, v]) => `<label><input type="radio" name="gxam" value="${k}" ${k === pref ? "checked" : ""}><span>${v.title}</span></label>`).join("")}</div>`;
-      const wireSeg = () => box.querySelectorAll("input[name=gxam]").forEach(x => x.onchange = () => { setPref(x.value); draw(false); });
-      if (!items.length){
-        box.innerHTML = seg + `<p class="gx-amnote">${missing === folders.length ? "The outage folder wasn't found under the chosen folder." : "No “Access Maps Returned” or “Workpack Zones” maps in the outage folder."}
-          <button class="btn sm gx-amre">Choose another folder</button></p>`;
-        wireSeg();
-        $(".gx-amre", box).onclick = async () => { await dbSet(KEY, null); try { OUTAGES_ROOT = null; } catch(e){} draw(true); };
-        return;
-      }
-      box.innerHTML = seg + (fell ? `<p class="gx-amnote">No ${esc(KINDS[pref].title)} folder here – showing ${esc([...used].join(", "))}.</p>` : "")
-        + `<div class="gx-amlist"></div><p class="gx-amnote small">From the ${esc([...used].join(" / "))} folder – opened from your own network folder in this browser only. <a href="#" class="gx-amforget">Forget the folder</a></p>`;
-      wireSeg();
-      const list = $(".gx-amlist", box);
-      items.forEach(it => {
-        const b = h(`<button class="gx-amitem"><span class="gx-amico">${/\.pdf$/i.test(it.h.name) ? "PDF" : "IMG"}</span><span class="gx-amname"></span></button>`);
+      const pick = res => { const order = pref === "wz" ? ["wz", "am"] : ["am", "wz"];
+        for (const k of order) if (res.maps[k].length) return {kind: k, files: res.maps[k], fell: k !== order[0]}; return {kind: null, files: []}; };
+      const scans = folders.map(f => ({f, res: null}));
+      let token = box.__gxTok = {};
+      const live = () => box.__gxTok === token && box.isConnected;
+      const render = final => {
+        if (!live()) return;
+        const items = [], pons = [], used = new Set(); let missing = 0, fell = false, pending = 0;
+        scans.forEach(s => { if (!s.res){ pending++; return; } if (s.res.missing){ missing++; return; }
+          const pk = pick(s.res); pk.files.forEach(x => items.push(x)); if (pk.kind) used.add(KINDS[pk.kind].title); if (pk.fell) fell = true;
+          if (s.res.done) s.res.pons.forEach(x => pons.push(x)); });
+        const poPending = scans.some(s => s.res && !s.res.missing && !s.res.done);
+        drawResult({items, pons, used, missing, fell, pending, poPending, final});
+      };
+      const drawResult = ({items, pons, used, missing, fell, pending, poPending, final}) => {
+      const poHtml = `<div class="gx-amsub">PowerOn</div>` + (pons.length ? `<div class="gx-amlist gx-polist"></div>`
+        : poPending || pending ? `<p class="gx-amnote gx-amwait">Looking for the PowerOn document…</p>` : `<p class="gx-amnote">No document starting with “PowerOn” in the outage folder.</p>`);
+      const drawItems = (list, arr) => arr.forEach(it => {
+        const b = h(`<button class="gx-amitem"><span class="gx-amico" data-t="${badge(it.h.name)}">${badge(it.h.name)}</span><span class="gx-amname"></span></button>`);
         $(".gx-amname", b).textContent = it.rel.replace(/\.[^.]+$/, "");
         b.title = it.rel;
         b.onclick = () => show(it, wrap);
         list.append(b);
       });
-      $(".gx-amforget", box).onclick = async e => { e.preventDefault(); await dbSet(KEY, null); try { OUTAGES_ROOT = null; } catch(_){} draw(false); };
+      const forget = async () => { await dbSet(KEY, null); try { OUTAGES_ROOT = null; } catch(_){} clearMem(); };
+      if (!items.length){
+        if (pending){ box.innerHTML = seg + `<p class="gx-amnote gx-amwait">Looking in ${esc(KINDS[pref].title)}…</p>`; wireSeg(); return; }
+        box.innerHTML = seg + `<p class="gx-amnote">${missing === folders.length ? "The outage folder wasn't found under the chosen folder." : "No “Access Maps Returned” or “Workpack Zones” maps in the outage folder."}
+          <button class="btn sm gx-amre">Choose another folder</button></p>`;
+        if (missing < folders.length){ box.insertAdjacentHTML("beforeend", poHtml); const pl = $(".gx-polist", box); if (pl) drawItems(pl, pons); }
+        wireSeg();
+        $(".gx-amre", box).onclick = async () => { await forget(); draw(true); };
+        return;
+      }
+      box.innerHTML = seg + (fell ? `<p class="gx-amnote">No ${esc(KINDS[pref].title)} folder here – showing ${esc([...used].join(", "))}.</p>` : "")
+        + `<div class="gx-amlist gx-maplist"></div>${pending ? `<p class="gx-amnote gx-amwait">Still looking in the other outage folder…</p>` : ""}${poHtml}<p class="gx-amnote small">From the ${esc([...used].join(" / "))} folder – opened from your own network folder in this browser only. <a href="#" class="gx-amforget">Forget the folder</a></p>`;
+      wireSeg();
+      drawItems($(".gx-maplist", box), items);
+      const pl = $(".gx-polist", box); if (pl) drawItems(pl, pons);
+      $(".gx-amforget", box).onclick = async e => { e.preventDefault(); await forget(); draw(false); };
+      };
+      const seg = `<div class="seg gx-amseg">${Object.entries(KINDS).map(([k, v]) => `<label><input type="radio" name="gxam" value="${k}" ${k === pref ? "checked" : ""}><span>${v.title}</span></label>`).join("")}</div>`;
+      const wireSeg = () => box.querySelectorAll("input[name=gxam]").forEach(x => x.onchange = () => { setPref(x.value); draw(false); });
+      await Promise.all(scans.map(sc => scan(r, sc.f, (res, early) => { sc.res = early ? Object.assign({}, res, {done: false}) : Object.assign({}, res, {done: true}); render(); })
+        .then(res => { sc.res = Object.assign({}, res, {done: true}); render(); })
+        .catch(() => { sc.res = {missing: true, maps: {am: [], wz: []}, pons: [], done: true}; render(); })));
     };
     draw(false);
   }
-  return {fill};
+  return {fill, prefetch, clear: clearMem};
 })();
 
 function home(){
