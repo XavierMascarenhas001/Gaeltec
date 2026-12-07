@@ -5580,7 +5580,7 @@ window.MapSearch = (() => {
             ${list.map(e => `<span class="gs-chip st ${ST_CLS[e.s]}">${ST_LABEL[e.s]}${e.dn.length ? " " + esc(fmtD(e.dn[e.dn.length - 1])) : ""}</span>`).filter((x, i, a) => a.indexOf(x) === i).join("")}</div>
           <div class="gs-sub">${esc(cleanJobText(X.S.job[e0.job]))} · ${esc(sfShort(X.S.sf[e0.f]))}</div>
           <div class="gs-days">${days.length ? `<span>Plan1</span>${days.map(d => `<button class="${d === v.day ? "on" : ""}" data-day="${d}">${esc(fmtDW(d))}</button>`).join("")}` : `<span>No Plan1 date for this pole – no works map to open.</span>`}
-            <button class="gh-btn gs-psbtn" title="Print this pole's pole sheet (construction tasks with a Plan1 date) with its work instructions">🖨 Pole sheet</button></div></div>
+            <button class="gh-btn gs-psbtn" title="Print this pole's pole sheet (construction tasks with a Plan1 date)">🖨 Pole sheet</button></div></div>
         <div class="gs-pcols"><div class="gs-wi"><h3 class="gs-h3">Work instructions</h3><div class="gs-wib"><div class="gs-msg"><div class="gh-spin"></div><b>Reading the work instructions…</b></div></div></div>
           <div class="gs-mapcol"><h3 class="gs-h3">Map of works${v.day ? ` <small>${esc(fmtDW(v.day))}</small>` : ""}</h3><div class="gs-mapb"></div></div></div>`;
       body.querySelectorAll(".gs-days button").forEach(b => b.onclick = () => { v.day = b.dataset.day; show(); });
@@ -5597,7 +5597,7 @@ window.MapSearch = (() => {
           const r = (await PY.call("wi_pole_sheets", {path: FILES.master.path, filters: {poles: [v.id]}, outage_path: FILES.outages ? FILES.outages.path : "",
                                                        password: CALX.password || "", full: true}, {needs: NEED_WI})).result;
           if (!r.sheets.length) alert(`Pole ${v.id} has no construction tasks with a Plan1 date.`);
-          else { let w = null; try { w = {[v.id]: await wiP}; } catch(e){} printPoleSheets(r.sheets, w); }
+          else printPoleSheets(r.sheets);
         } catch(e){ alert(e.message); }
         pb.disabled = false; pb.textContent = t;
       };
@@ -7181,7 +7181,7 @@ function poleSheetsHtml(sheets, wi){
       <tr class="hd"><td>SECTION</td><td class="c">POLE NBER</td><td class="c">Code</td><td>DESCRIPTION</td><td class="c">QTY</td><td class="c">QTY DONE</td><td>MATERIAL PACK</td><td>COMMENT</td></tr>
       ${rows.map(x => x ? `<tr class="t"><td>${e(x.section)}</td><td class="c">${e(x.pole)}</td><td class="c">${e(x.code)}</td><td>${e(x.desc)}</td><td class="c">${e(x.qty)}</td><td></td><td></td><td>${e(x.comment)}</td></tr>`
                          : `<tr class="t"><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>`).join("")}
-    </table>${wiBlock(s)}<div class="foot">${e(s.pole)} · ${e(s.dates.map(dm).join(", "))} · ${e(s.circuit.toUpperCase())}</div></section>`;
+    </table></section>`;
   };
   return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Pole sheets</title><style>
     @page{size:A4 landscape;margin:7mm}
@@ -7413,8 +7413,7 @@ function pageWI(t){
   const psNote = h(`<p class="hint ps-note"></p>`);
   const psBox = h(`<div class="ps-list"><p class="status">Load the Master on tab 1, set the dates, then press “Find pole sheets”.</p></div>`);
   const psAct = h(`<div class="runbar ps-act"><button class="btn primary big ps-print">${PS_PRINT_ICON} Print selected pole sheets</button>
-      <button class="btn ps-xlsx">${I.down} Excel – one sheet per pole</button>
-      <label class="ps-wi"><input type="checkbox"> Add each pole's work instructions under its sheet</label><span class="status ps-sel">0 selected</span></div>`);
+      <button class="btn ps-xlsx">${I.down} Excel – one sheet per pole</button><span class="status ps-sel">0 selected</span></div>`);
   const psRun = runArea("", "down"); $(".runbar", psRun).classList.add("hidden");
   s2.append(psBar, psNote, psBox, psAct, psRun);
   panes[3].append(s1, s2);
@@ -7478,12 +7477,7 @@ function pageWI(t){
     const st = $(".status", psRun); st.textContent = "Preparing the print…";
     try {
       const r = (await PY.call("wi_pole_sheets", {...psArgs(), keys, full: true}, {needs: NEED_WI})).result;
-      let wi = null;
-      if ($(".ps-wi input", psAct).checked){
-        wi = {};
-        for (const p of [...new Set(r.sheets.map(s => s.pole))]){ try { wi[p] = (await PY.call("home_pole", {master_path: path, pole: p}, {needs: NEED_WI})).result; } catch(e){} }
-      }
-      st.textContent = ""; printPoleSheets(r.sheets, wi);
+      st.textContent = ""; printPoleSheets(r.sheets);
     } catch(e){ psRun.fail(e.message); }
   };
   $(".ps-xlsx", psAct).onclick = () => {
