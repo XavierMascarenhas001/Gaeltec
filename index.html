@@ -1421,6 +1421,196 @@ img.gx-ticon{display:block;width:100%;height:100%;object-fit:contain;filter:drop
 .gx-tpwrow input{flex:1;min-width:0;padding:7px 10px;border-radius:8px;border:1px solid rgba(127,200,220,.35);background:rgba(0,0,0,.25);color:inherit;font:inherit}
 .gx-tpw small{opacity:.75;font-weight:400}
 #gh-home .gx-nil{opacity:.45;font-style:normal}
+/* ---------- map search (top right of the map) + results panel ---------- */
+#gh-home .gh-grid{position:relative}
+#gh-home .gh-topline{justify-content:flex-start;gap:18px;right:auto}
+#gh-home .gh-wx{top:70px}
+#gh-home .gs-bar{position:absolute;z-index:60;top:12px;right:calc(var(--gs-side,330px) + 14px);width:min(410px,calc(100% - var(--gs-side,330px) - 28px));transition:right .25s ease,width .25s ease}
+#gh-landing .gh-grid{--gs-side:360px}
+#gh-home.gs-open .gs-bar{right:14px;width:min(440px,calc(100% - 28px))}
+#gh-home .gs-box{display:flex;align-items:center;gap:8px;height:42px;padding:0 10px 0 13px;border-radius:12px;border:1px solid #2f6a7c;
+  background:linear-gradient(180deg,#0e2c3ef2,#0a2232f2);box-shadow:0 10px 30px rgba(0,0,0,.35),0 0 0 1px rgba(85,201,208,.06) inset;color:#8fb5c2;backdrop-filter:blur(6px)}
+#gh-home .gs-box:focus-within{border-color:var(--gm-cyan);box-shadow:0 10px 30px rgba(0,0,0,.35),0 0 0 3px rgba(85,201,208,.18)}
+#gh-home .gs-box input{flex:1;min-width:0;height:100%;border:0;outline:0;background:transparent;color:var(--gm-white);font-size:14px}
+#gh-home .gs-box input::placeholder{color:#7f9caa}
+#gh-home .gs-box input::-webkit-search-cancel-button{display:none}
+#gh-home .gs-box kbd{font:600 11px/1 Inter,"Segoe UI",Arial,sans-serif;padding:4px 7px;border-radius:6px;border:1px solid #2f5b6c;color:#8fb5c2}
+#gh-home .gs-clear{border:0;background:transparent;color:#8fb5c2;cursor:pointer;font-size:13px;padding:4px 6px;border-radius:6px}
+#gh-home .gs-clear:hover{color:#fff;background:#1a4458}
+#gh-home .gs-drop{margin-top:6px;max-height:min(62vh,520px);overflow:auto;border-radius:12px;border:1px solid #2a5366;background:#0b2232f7;box-shadow:0 18px 44px rgba(0,0,0,.45);padding:6px}
+#gh-home .gs-grp{font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:#6f93a3;padding:9px 10px 4px}
+#gh-home .gs-opt{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;background:transparent;color:inherit;padding:8px 10px;border-radius:9px;cursor:pointer}
+#gh-home .gs-opt span{display:flex;flex-direction:column;min-width:0}
+#gh-home .gs-opt b{font-weight:600;font-size:13.5px;color:#eaf6f8}
+#gh-home .gs-opt small{font-size:11px;color:#86a3b0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#gh-home .gs-opt.on,#gh-home .gs-opt:hover{background:#15405533}
+#gh-home .gs-opt.on{background:#16465c;box-shadow:0 0 0 1px #2f7488 inset}
+#gh-home .gs-ico{flex:none;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font-style:normal;font-size:10px;font-weight:700;color:#071a28}
+#gh-home .gs-ico.pole{background:var(--gm-orange)}#gh-home .gs-ico.pole::before{content:"P"}
+#gh-home .gs-ico.circuit{background:var(--gm-cyan)}#gh-home .gs-ico.circuit::before{content:"C"}
+#gh-home .gs-ico.project{background:#9db4ff}#gh-home .gs-ico.project::before{content:"PR"}
+#gh-home .gs-ico.pm{background:var(--gm-green)}#gh-home .gs-ico.pm::before{content:"PM"}
+#gh-home .gs-msg{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:14px 12px;color:#9db7c2;font-size:12.5px}
+#gh-home .gs-msg b{color:#eaf6f8;font-size:13.5px;font-weight:600}
+#gh-home .gs-msg.err b{color:#ffb4a8}
+#gh-home .gs-msg .gh-spin{width:20px;height:20px}
+#gh-home .gs-msg .gh-btn{margin-top:4px}
+
+#gh-home .gs-panel{position:absolute;inset:0;z-index:50;display:flex;flex-direction:column;min-height:0;background:linear-gradient(160deg,#0d2638,#081a27);
+  animation:gsIn .28s cubic-bezier(.2,.8,.2,1)}
+#gh-home .gs-panel.out{animation:gsOut .25s ease forwards}
+@keyframes gsIn{from{opacity:0;transform:translateY(10px)}}
+@keyframes gsOut{to{opacity:0;transform:translateY(10px)}}
+#gh-home .gs-top{display:flex;align-items:center;gap:14px;min-height:66px;padding:12px 470px 12px 18px;border-bottom:1px solid var(--gm-line)}
+#gh-home .gs-back{font-size:11px;padding:10px 14px;background:#1a5068;border-color:#3b8ea3}
+#gh-home .gs-crumbs{display:flex;align-items:center;flex-wrap:wrap;gap:6px;min-width:0;color:#5f8495;font-size:12px}
+#gh-home .gs-crumbs button{border:0;background:transparent;color:var(--gm-cyan);cursor:pointer;font-size:12px;padding:2px 4px;border-radius:5px}
+#gh-home .gs-crumbs button:disabled{color:#dbe9ee;cursor:default}
+#gh-home .gs-crumbs button:not(:disabled):hover{background:#15405a}
+#gh-home .gs-body{flex:1;min-height:0;overflow:auto;padding:18px 22px 40px}
+#gh-home .gs-head h2{margin:2px 0 8px;font-size:26px;line-height:1.15;color:#fff;letter-spacing:.01em}
+#gh-home .gs-kind{font-size:9px;letter-spacing:.2em;text-transform:uppercase;font-weight:700}
+#gh-home .gs-kind.pole{color:var(--gm-orange)}#gh-home .gs-kind.circuit{color:var(--gm-cyan)}#gh-home .gs-kind.project{color:#9db4ff}#gh-home .gs-kind.pm{color:var(--gm-green)}
+#gh-home .gs-chips{display:flex;flex-wrap:wrap;gap:6px}
+#gh-home .gs-chip{font-size:11.5px;padding:4px 10px;border-radius:99px;border:1px solid #24495a;background:#0d2a3a;color:#a9c2cc}
+#gh-home .gs-chip.st.done{border-color:#2f7a58;color:var(--gm-green)}#gh-home .gs-chip.st.plan{border-color:#2f7488;color:var(--gm-cyan)}#gh-home .gs-chip.st.unpl{border-color:#80603a;color:var(--gm-orange)}
+#gh-home .gs-link{color:var(--gm-cyan);text-decoration:none;font-weight:600}
+#gh-home .gs-link:hover{text-decoration:underline}
+#gh-home .gs-sub{margin-top:8px;color:#8eaab6;font-size:12.5px}
+#gh-home .gs-h3{margin:22px 0 10px;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:#8fb2c0;font-weight:700}
+#gh-home .gs-h3 small{letter-spacing:.06em;color:#5f8495;font-weight:500;margin-left:6px;text-transform:none;font-size:11px}
+#gh-home .gs-stcards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}
+#gh-home .gs-stc{border:1px solid #1f4456;border-radius:12px;padding:12px 14px;background:#0b2434;border-top:3px solid var(--sc)}
+#gh-home .gs-stc.done{--sc:var(--gm-green)}#gh-home .gs-stc.plan{--sc:var(--gm-cyan)}#gh-home .gs-stc.unpl{--sc:var(--gm-orange)}
+#gh-home .gs-sth{display:flex;align-items:center;gap:7px;font-size:10px;letter-spacing:.16em;text-transform:uppercase;font-weight:700;color:var(--sc)}
+#gh-home .gs-sth i{width:8px;height:8px;border-radius:50%;background:var(--sc)}
+#gh-home .gs-sth small{margin-left:auto;letter-spacing:.04em;text-transform:none;font-weight:500;color:#6f8f9d;font-size:11px}
+#gh-home .gs-big{display:flex;align-items:baseline;gap:8px;margin:6px 0 8px}
+#gh-home .gs-big b{font-size:30px;font-weight:700;color:#fff;line-height:1}
+#gh-home .gs-big small{color:#8eaab6;font-size:12px}
+#gh-home .gs-mets{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:11.5px;color:#8eaab6}
+#gh-home .gs-mets b{color:#e6f1f4;font-weight:600;margin-right:4px}
+#gh-home .gs-when{margin-top:8px;font-size:11px;color:#9ab6c1}
+#gh-home .gs-proj{margin-bottom:14px}
+#gh-home .gs-projh{font-size:13px;margin:0 0 8px;color:#cfe3e8}
+#gh-home .gs-sf{border:1px solid #1f4456;border-radius:12px;background:#0a2130;margin:0 0 10px;overflow:hidden}
+#gh-home .gs-sfh{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;padding:10px 14px 8px}
+#gh-home .gs-sfh b{font-size:13.5px;color:#eef7f9;font-weight:600}
+#gh-home .gs-sfh span{font-size:11.5px;color:#7f9eac}
+#gh-home .gs-sfh em{margin-left:auto;font-style:normal;font-size:11px;color:#9ab6c1}
+#gh-home .gs-tab{width:100%;border-collapse:collapse;font-size:12.5px}
+#gh-home .gs-tab th,#gh-home .gs-tab td{position:static;background:transparent !important;max-width:none;overflow:visible;border-bottom:0}
+#gh-home .gs-tab th,#gh-home .gs-tab td{padding:6px 12px;text-align:right;border-top:1px solid #173a4a;white-space:nowrap}
+#gh-home .gs-tab thead th{font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:#6f8f9d;font-weight:600;border-top:0;padding-top:2px}
+#gh-home .gs-tab tbody th{text-align:left;font-weight:600;font-size:11.5px;width:120px}
+#gh-home .gs-tab tbody th i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:7px;vertical-align:1px}
+#gh-home .gs-tab tr.done th{color:var(--gm-green)}#gh-home .gs-tab tr.done th i{background:var(--gm-green)}
+#gh-home .gs-tab tr.plan th{color:var(--gm-cyan)}#gh-home .gs-tab tr.plan th i{background:var(--gm-cyan)}
+#gh-home .gs-tab tr.unpl th{color:var(--gm-orange)}#gh-home .gs-tab tr.unpl th i{background:var(--gm-orange)}
+#gh-home .gs-tab td{color:#eef7f9;font-variant-numeric:tabular-nums}
+#gh-home .gs-tab td.z{color:#3f6372}
+#gh-home .gs-tab td.n{color:#7f9eac}
+#gh-home .gs-tab td:nth-child(2){font-weight:700}
+#gh-home .gs-h3row{display:flex;align-items:center;flex-wrap:wrap;gap:10px 14px;margin:22px 0 10px}
+#gh-home .gs-h3row .gs-h3{margin:0}
+#gh-home .gs-fil{display:flex;gap:4px}
+#gh-home .gs-fil label{cursor:pointer}
+#gh-home .gs-fil input{display:none}
+#gh-home .gs-fil span{display:inline-block;font-size:11px;padding:5px 10px;border-radius:99px;border:1px solid #24495a;color:#9bb5c0}
+#gh-home .gs-fil input:checked+span{background:#16465c;border-color:var(--gm-cyan);color:#fff}
+#gh-home .gs-cfil{margin-left:auto;height:32px;padding:0 10px;border-radius:8px;border:1px solid #24495a;background:#0b2434;color:#fff;font-size:12.5px;width:200px}
+#gh-home .gs-ctable{border:1px solid #1f4456;border-radius:12px;overflow:hidden}
+#gh-home .gs-crow{display:grid;grid-template-columns:minmax(140px,1.3fr) 90px repeat(3,minmax(110px,1fr)) 120px;align-items:center;gap:10px;padding:10px 14px}
+#gh-home .gs-chd{font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:#6f8f9d;font-weight:600;background:#0b2434}
+#gh-home .gs-chd small{display:block;letter-spacing:.04em;text-transform:none;font-weight:400;color:#4f7383}
+#gh-home .gs-chd .done{color:var(--gm-green)}#gh-home .gs-chd .plan{color:var(--gm-cyan)}#gh-home .gs-chd .unpl{color:var(--gm-orange)}
+#gh-home .gs-circ{border-top:1px solid #173a4a}
+#gh-home .gs-circ>summary{cursor:pointer;list-style:none}
+#gh-home .gs-circ>summary::-webkit-details-marker{display:none}
+#gh-home .gs-circ>summary:hover{background:#0e2d3f}
+#gh-home .gs-circ>summary>span:first-child b{color:#fff;font-size:13.5px}
+#gh-home .gs-circ>summary>span:first-child{display:flex;align-items:center;gap:6px}
+#gh-home .gs-circ>summary>span:first-child::before{content:"▸";flex:none;display:inline-block;width:12px;text-align:center;color:#5f8495;transition:transform .2s}
+#gh-home .gs-circ[open]>summary>span:first-child::before{transform:rotate(90deg)}
+#gh-home .gs-crow>span{min-width:0}
+#gh-home .gs-crow>span b{font-size:15px;font-weight:700;color:#fff}
+#gh-home .gs-crow>span small{display:block;font-size:10.5px;color:#7f9eac;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#gh-home .gs-crow>span.z b{color:#3f6372}
+#gh-home .gs-crow>span.done b{color:var(--gm-green)}#gh-home .gs-crow>span.plan b{color:var(--gm-cyan)}#gh-home .gs-crow>span.unpl b{color:var(--gm-orange)}
+#gh-home .gs-crow>span.z b{color:#3f6372 !important}
+#gh-home .gs-open-c{text-align:right;font-size:12px}
+#gh-home .gs-circb{padding:4px 14px 6px 28px}
+#gh-home .gs-poles,#gh-home .gs-rows{margin-top:16px;border:1px solid #1f4456;border-radius:12px;background:#0a2130}
+#gh-home .gs-poles summary,#gh-home .gs-rows summary{cursor:pointer;padding:11px 14px;font-size:12.5px;color:#cfe3e8;font-weight:600}
+#gh-home .gs-poles summary small,#gh-home .gs-rows summary small{color:#6f8f9d;font-weight:500;margin-left:6px}
+#gh-home .gs-plist{display:flex;flex-wrap:wrap;gap:6px;padding:4px 14px 14px;max-height:340px;overflow:auto}
+#gh-home .gs-pole{display:flex;flex-direction:column;padding:5px 9px;border-radius:8px;border:1px solid #24495a;text-decoration:none;border-left:3px solid var(--sc)}
+#gh-home .gs-pole.done{--sc:var(--gm-green)}#gh-home .gs-pole.plan{--sc:var(--gm-cyan)}#gh-home .gs-pole.unpl{--sc:var(--gm-orange)}
+#gh-home .gs-pole b{font-size:12px;color:#eef7f9;font-variant-numeric:tabular-nums}
+#gh-home .gs-pole small{font-size:10px;color:#7f9eac}
+#gh-home .gs-pole:hover{background:#12384c}
+#gh-home .gs-note{width:100%;font-size:11.5px;color:#7f9eac;margin:6px 0 0}
+
+#gh-home .gs-days{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:12px;font-size:11.5px;color:#7f9eac}
+#gh-home .gs-days>span{margin-right:4px;font-size:9.5px;letter-spacing:.16em;text-transform:uppercase}
+#gh-home .gs-days button{cursor:pointer;font-size:12px;padding:5px 11px;border-radius:99px;border:1px solid #2f5b6c;background:#0d2a3a;color:#cfe3e8}
+#gh-home .gs-days button.on{background:#7a5428;border-color:var(--gm-orange);color:#fff}
+#gh-home .gs-pcols{display:grid;grid-template-columns:minmax(320px,.85fr) minmax(0,1.3fr);gap:18px;align-items:start}
+#gh-home .gs-mapcol{position:sticky;top:0}
+#gh-home .gs-wiblk{border:1px solid #1f4456;border-radius:12px;background:#0a2130;padding:12px 14px;margin-bottom:10px}
+#gh-home .gs-wiblk.on{border-color:#80603a;box-shadow:0 0 0 1px #80603a55 inset}
+#gh-home .gs-wid{font-weight:700;color:#fff;font-size:14px;display:flex;align-items:center;gap:8px}
+#gh-home .gs-wid em{font-style:normal;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:#071a28;background:var(--gm-orange);padding:2px 7px;border-radius:99px}
+#gh-home .gs-wisf{font-weight:600;color:#cfe3e8;font-size:12.5px;margin-top:3px}
+#gh-home .gs-wimeta{color:#7f9eac;font-size:11.5px;margin:3px 0 8px;white-space:pre-wrap}
+#gh-home .gs-wip>b{color:#fff;font-size:14px}
+#gh-home .gs-wip ul{margin:6px 0 0;padding-left:18px;font-size:13.5px;line-height:1.7;color:#e6f1f4}
+#gh-home .gs-wip li::marker{color:#4f7383}
+#gh-home .wi-red{color:#ff6b6b;text-decoration:underline}
+#gh-home .wi-hl{background:#c0392b;color:#fff;padding:0 4px;border-radius:3px}
+#gh-home .wi-b{font-weight:700;color:#fff}
+#gh-home .wi-q{color:var(--gm-cyan);font-weight:600}
+#gh-home .gs-rtab td,#gh-home .gs-rtab th{text-align:left;white-space:normal}
+#gh-home .gs-rtab thead th{position:sticky !important;top:0;background:#0a2130 !important;z-index:1}
+#gh-home .gs-rtab tbody td:first-child{font-weight:400;color:#cfe3e8}
+#gh-home .gs-rtab tr.done td:first-child{border-left:3px solid var(--gm-green)}#gh-home .gs-rtab tr.plan td:first-child{border-left:3px solid var(--gm-cyan)}#gh-home .gs-rtab tr.unpl td:first-child{border-left:3px solid var(--gm-orange)}
+#gh-home .gs-rows{max-height:none}
+#gh-home .gs-rows table{display:block;max-height:420px;overflow:auto}
+#gh-home .gs-out{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:10px 14px;border:1px solid #1f4456;border-radius:12px;background:#0a2130}
+#gh-home .gs-out>div{display:flex;flex-direction:column;min-width:0;flex:1}
+#gh-home .gs-out b{color:#fff;font-size:13.5px}
+#gh-home .gs-out small{color:#7f9eac;font-size:11.5px}
+#gh-home .gs-found{margin:10px 0 8px;font-size:13px;color:#cfe3e8}
+#gh-home .gs-found.none{color:#d8b88f}
+#gh-home .gs-maps{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;max-height:110px;overflow:auto}
+#gh-home .gs-maps button{cursor:pointer;font-size:11.5px;padding:5px 10px;border-radius:8px;border:1px solid #24495a;background:#0d2a3a;color:#a9c2cc;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#gh-home .gs-maps button.hit{border-color:#80603a;color:#ffd8a8}
+#gh-home .gs-maps button.on{background:#16465c;border-color:var(--gm-cyan);color:#fff}
+#gh-home .gs-viewer{border:1px solid #1f4456;border-radius:12px;overflow:hidden;background:#525659;display:flex;flex-direction:column;height:calc(100vh - 330px);min-height:420px}
+#gh-home .gs-viewer.max{position:fixed;inset:2vh 2vw;z-index:120;height:auto;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+#gh-home .gs-vbar{display:flex;align-items:center;gap:10px;padding:8px 10px;background:#0b2232;font-size:12px;color:#cfe3e8}
+#gh-home .gs-vbar b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+#gh-home .gs-vbar span{color:var(--gm-orange)}
+#gh-home .gs-vbar .gh-btn{text-decoration:none;padding:5px 9px}
+#gh-home .gs-viewer iframe{flex:1;width:100%;border:0;background:#fff}
+#gh-home .gs-viewer img{flex:1;min-height:0;max-width:100%;object-fit:contain;margin:auto}
+#gh-home .gs-olist{display:flex;flex-direction:column;gap:6px}
+#gh-home .gs-olist button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;cursor:pointer;padding:9px 12px;border-radius:10px;border:1px solid #24495a;background:#0d2a3a;color:#eef7f9}
+#gh-home .gs-olist button:hover{border-color:var(--gm-cyan)}
+#gh-home .gs-olist small{color:#7f9eac;font-size:11px}
+@media (max-width:1200px){#gh-home .gs-pcols{grid-template-columns:1fr}#gh-home .gs-mapcol{position:static}}
+@media (max-width:980px){
+  #gh-home .gs-bar,#gh-home.gs-open .gs-bar{right:14px;width:calc(100% - 28px)}
+  #gh-home .gs-top{padding:64px 14px 10px}
+  #gh-home .gh-topline{top:64px}
+  #gh-home .gh-wx{top:96px}
+  #gh-home .gs-stcards{grid-template-columns:1fr}
+  #gh-home .gs-crow{grid-template-columns:1fr 60px repeat(3,minmax(70px,1fr));font-size:12px}
+  #gh-home .gs-crow>span:last-child{grid-column:1/-1;text-align:left}
+  #gh-home .gs-tab th,#gh-home .gs-tab td{padding:5px 7px}
+  #gh-home .gs-cfil{margin-left:0;width:100%}
+}
+
 </style>
 </head>
 <body>
@@ -1453,6 +1643,18 @@ const loaded = new Set();
 let mountSeq = 0;
 let currentId = null;   // the call whose log receives print() output
 const post = (m, t) => self.postMessage(m, t || []);
+/* Pyodide reports a fatal error (memory, stack...) on console.error and then refuses every later
+   call ("Pyodide already fatally failed"). The cause is kept so the page can log it and restart Python. */
+let dead = false, fatalCause = "";
+{
+  const ce = console.error.bind(console);
+  console.error = (...a) => {
+    const t = a.map(x => x && x.stack ? x.stack : String(x)).join(" ");
+    if (/suffered a fatal error/i.test(t)) dead = true;
+    else if (dead && fatalCause.length < 2000 && !/cause of the fatal error was/i.test(t)) fatalCause += (fatalCause ? "\n" : "") + t;
+    ce(...a);
+  };
+}
 
 // pillow up front: openpyxl only checks for it once, on first import (needed for the report logos)
 const BASE_PACKAGES = ["pandas", "numpy", "python-dateutil", "pytz", "six", "typing-extensions", "pillow"];
@@ -1499,7 +1701,7 @@ def _gt_run(fn, kwargs_json, log):
 }
 
 function mount(m) {
-  const dir = "/in/" + (++mountSeq);
+  const dir = m.dir || ("/in/w" + (++mountSeq));   // the page names the folder, so a restarted Python gets the same paths
   const FS = pyodide.FS;
   FS.mkdirTree(dir);
   FS.mount(FS.filesystems.WORKERFS, {blobs: m.items.map(i => ({name: i.rel, data: i.file}))}, dir);
@@ -1548,7 +1750,10 @@ self.onmessage = async (ev) => {
     if (m.type === "unmount") { post({type: "done", id: m.id, ...unmount(m)}); return; }
     if (m.type === "call") { const [r, t] = await call(m); post({type: "done", id: m.id, ...r}, t); return; }
   } catch (e) {
-    post({type: "error", id: m.id, error: e && e.message ? e.message : String(e)});
+    const msg = e && e.message ? e.message : String(e);
+    const fatal = dead || !!(e && e.pyodide_fatal_error) || /fatally failed|already exited|can no longer be used/i.test(msg);
+    if (fatal){ dead = true; post({type: "fatal", cause: fatalCause || msg}); }
+    post({type: "error", id: m.id, error: msg, fatal});
   }
 };
 
@@ -1581,44 +1786,94 @@ const NETWORK_ROOT = "\\\\gaeltec-gl\\Gaeltec_Network\\62.OHLT.UK\\03.SPEN\\21.P
    Python runtime (web worker)
    ====================================================================== */
 const PY = (() => {
-  let worker = null, seq = 0, readyP = null, isReady = false, lastStatus = "";
+  let worker = null, seq = 0, readyP = null, isReady = false, lastStatus = "", reviving = null, mountSeq = 0, revives = 0;
   const pend = new Map(), statusCbs = [], mounted = new Set();
+  /* every folder of files handed to Python (dir -> items): if Python stops with a fatal error it is
+     restarted and these are attached again under the same names, so the paths the page holds stay valid */
+  const MOUNTS = new Map();
   const setStatus = (t, state) => { lastStatus = t; statusCbs.forEach(cb => cb(t, state)); };
+  /* "Pyodide already fatally failed and can no longer be used" - Python itself is broken until it's restarted */
+  const isFatal = e => !!(e && (e.fatal || /fatally failed|already exited|can no longer be used|Python stopped/i.test(e.message || "")));
+  const fatalErr = msg => { const e = new Error(msg); e.fatal = true; return e; };
   function send(type, payload, onLog){
     const id = ++seq;
     return new Promise((res, rej) => { pend.set(id, {res, rej, onLog}); worker.postMessage({type, id, ...payload}); });
   }
+  function failAll(err){ pend.forEach(p => p.rej(err)); pend.clear(); }
   function start(){
     if (worker) return readyP;
     const src = document.getElementById("worker-src").textContent;
-    worker = new Worker(URL.createObjectURL(new Blob([src], {type: "text/javascript"})));
-    worker.onmessage = (e) => {
+    const w = worker = new Worker(URL.createObjectURL(new Blob([src], {type: "text/javascript"})));
+    w.onmessage = (e) => {
       const m = e.data;
-      if (m.type === "status"){ if (m.ready){ isReady = true; setStatus("Python ready", "on"); } else setStatus(m.text, "busy"); return; }
+      if (m.type === "status"){ if (m.ready){ isReady = true; setStatus(revives ? "Python ready (restarted)" : "Python ready", "on"); } else setStatus(m.text, "busy"); return; }
+      if (m.type === "fatal"){ console.warn("Python stopped with a fatal error:", m.cause); return; }
       const p = pend.get(m.id); if (!p) return;
       if (m.type === "log") p.onLog && p.onLog(m.text);
       else if (m.type === "done"){ pend.delete(m.id); p.res(m); }
-      else if (m.type === "error"){ pend.delete(m.id); p.rej(new Error(m.error)); }
+      else if (m.type === "error"){ pend.delete(m.id); const err = new Error(m.error); if (m.fatal) err.fatal = true; p.rej(err); }
     };
-    worker.onerror = (e) => setStatus("Python failed to start: " + (e.message || "worker error"), "off");
+    // the worker itself crashed (e.g. out of memory): everything waiting on it is told so, and gets a fresh one
+    w.onerror = (e) => { if (worker !== w) return; setStatus("Python stopped: " + (e.message || "worker error"), "off");
+                         failAll(fatalErr("Python stopped: " + (e.message || "worker error"))); };
     readyP = send("init", {indexURL: PYODIDE_URL, sources: PY_SOURCES, libzip: PYLIBS_B64})
       .catch(e => {
         const msg = /fetch|network|importScripts|Failed to load/i.test(e.message)
           ? "Couldn't download Python from cdn.jsdelivr.net – check the internet connection / that the site isn't blocked."
           : e.message;
-        setStatus(msg, "off"); readyP = null; worker.terminate(); worker = null;
+        setStatus(msg, "off"); readyP = null; if (worker === w){ w.terminate(); worker = null; }
         throw new Error(msg);
       });
     return readyP;
   }
+  /* a fresh Python with the same files attached (one restart at a time, shared by everyone waiting) */
+  function revive(cause){
+    if (reviving) return reviving;
+    reviving = (async () => {
+      revives++;
+      console.warn("Restarting Python after:", cause && cause.message);
+      if (worker){ worker.terminate(); worker = null; }
+      readyP = null; isReady = false;
+      failAll(fatalErr("Python stopped - restarting it."));
+      setStatus("Python stopped – restarting it and re-attaching your files…", "busy");
+      await start();
+      for (const [dir, items] of MOUNTS) await send("mount", {items, dir});
+      try { revive.listeners.forEach(cb => cb()); } catch(e){}
+    })();
+    reviving.finally(() => { reviving = null; }).catch(() => {});
+    return reviving;
+  }
+  revive.listeners = new Set();
+  /* run something on Python; if Python has fatally failed, restart it once and run it again */
+  async function guarded(run){
+    if (reviving) await reviving.catch(() => {});
+    try { return await run(); }
+    catch(e){
+      if (!isFatal(e)) throw e;
+      await revive(e);
+      try { return await run(); }
+      catch(e2){
+        if (isFatal(e2)){ revive(e2).catch(() => {}); throw new Error("Python stopped again on this step (it has been restarted, your files are still loaded). " +
+          "The file may be too big for the browser – try again, or reload the page. Details: " + e2.message); }
+        throw e2;
+      }
+    }
+  }
   return {
     start, onStatus(cb){ statusCbs.push(cb); if (lastStatus) cb(lastStatus, isReady ? "on" : "busy"); },
+    onRestart(cb){ revive.listeners.add(cb); },
     get ready(){ return isReady; },
-    async mount(items, opts = {}){ await start(); const dir = (await send("mount", {items})).dir; if (!opts.system) mounted.add(dir); return dir; },
-    async unmount(dir){ mounted.delete(dir); if (worker && dir) await send("unmount", {dir}).catch(() => {}); },
+    async mount(items, opts = {}){
+      const dir = "/in/" + (++mountSeq);
+      await guarded(async () => { await start(); return send("mount", {items, dir}); });
+      MOUNTS.set(dir, items);
+      if (!opts.system) mounted.add(dir);
+      return dir;
+    },
+    async unmount(dir){ mounted.delete(dir); MOUNTS.delete(dir); if (worker && dir && !reviving) await send("unmount", {dir}).catch(() => {}); },
     async call(fn, kwargs, opts = {}){
-      await start();
-      return send("call", {fn, kwargs: JSON.stringify(kwargs || {}), needs: opts.needs || []}, opts.onLog);
+      const kw = JSON.stringify(kwargs || {});
+      return guarded(async () => { await start(); return send("call", {fn, kwargs: kw, needs: opts.needs || []}, opts.onLog); });
     },
     /* files currently handed to Python (dropped on any tool or dashboard) */
     get hasFiles(){ return mounted.size > 0; },
@@ -1627,7 +1882,7 @@ const PY = (() => {
        and start a fresh one in the background */
     reset(){
       if (worker){ worker.terminate(); worker = null; }
-      readyP = null; isReady = false; mounted.clear();
+      readyP = null; isReady = false; mounted.clear(); MOUNTS.clear();
       pend.forEach(p => p.rej(new Error("Stopped - the uploaded files were cleared.")));
       pend.clear();
       setStatus("Restarting Python…", "busy");
@@ -3921,6 +4176,8 @@ PY_SOURCES["tool_outage_calendar.py"] = PY_SOURCES["tool_outage_calendar.py"].re
   + "\n\n\ndef _sheet_hyperlinks2(z, sheet_name, col_a, col_b):\n    \"\"\"Hyperlinks of two columns ({row: target}, {row: target}) in ONE read of the sheet:\n    only the <hyperlinks> block at the end of the sheet XML is decoded (fast, light on memory).\"\"\"\n    out_a, out_b = {}, {}\n    try:\n        wb_xml = ET.fromstring(z.read(\"xl/workbook.xml\"))\n        rid = None\n        for sh in wb_xml.find(f\"{_NS_MAIN}sheets\"):\n            if sh.get(\"name\") == sheet_name:\n                rid = sh.get(f\"{_NS_REL}id\")\n                break\n        if not rid:\n            return out_a, out_b\n        target = None\n        for rel in ET.fromstring(z.read(\"xl/_rels/workbook.xml.rels\")):\n            if rel.get(\"Id\") == rid:\n                target = rel.get(\"Target\")\n                break\n        if not target:\n            return out_a, out_b\n        sheet_path = target.lstrip(\"/\") if target.startswith(\"/\") else f\"xl/{target}\"\n        sdir, sfile = sheet_path.rsplit(\"/\", 1)\n        rels_path = f\"{sdir}/_rels/{sfile}.rels\"\n        if rels_path not in z.namelist():\n            return out_a, out_b\n        rid_url = {rel.get(\"Id\"): rel.get(\"Target\") for rel in ET.fromstring(z.read(rels_path))\n                   if rel.get(\"TargetMode\") == \"External\"}\n        if not rid_url:\n            return out_a, out_b\n        data = z.read(sheet_path)\n        i = data.rfind(b\"<hyperlinks>\")\n        if i < 0:\n            return out_a, out_b\n        j = data.find(b\"</hyperlinks>\", i)\n        blk = data[i:j if j > 0 else len(data)].decode(\"utf8\", \"replace\")\n        del data\n        for m in re.finditer(r\"<hyperlink\\b([^>]*)/?>\", blk):\n            a = m.group(1)\n            ref = re.search(r'\\bref=\"([A-Z]+)(\\d+)(?::[A-Z]+\\d+)?\"', a)\n            r_id = re.search(r'\\br:id=\"([^\"]+)\"', a) or re.search(r'\\bid=\"([^\"]+)\"', a)\n            if not ref or not r_id or r_id.group(1) not in rid_url:\n                continue\n            col, row = ref.group(1), int(ref.group(2))\n            if col == col_a:\n                out_a[row] = rid_url[r_id.group(1)]\n            elif col == col_b:\n                out_b[row] = rid_url[r_id.group(1)]\n    except (KeyError, ET.ParseError, zipfile.BadZipFile, OSError, AttributeError, TypeError):\n        pass\n    return out_a, out_b\n\n\ndef _gx_header_row(ws, default=7):\n    \"\"\"Each year tab (2026, 2027 ...) finds its own header row: the one with District + Outage Date.\"\"\"\n    try:\n        for r_i, vals in enumerate(ws.iter_rows(min_row=1, max_row=15, values_only=True), start=1):\n            names = {_norm_header(v) for v in vals if v is not None}\n            if \"district\" in names and (\"outage date\" in names or \"date\" in names):\n                return r_i\n    except Exception:\n        pass\n    return default\n";
 ["tool_aggregate_cf.py", "tool_materials_report.py"].forEach(f => { if (PY_SOURCES[f]) PY_SOURCES[f] = PY_SOURCES[f].replace(/\["Lanark",/g, '["Lanarkshire",').replace(/\n(\s*)"Lanark": \[/g, '\n$1"Lanarkshire": ['); });
 PY_SOURCES["bridge.py"] += "\n\n# ---------------------------------------------------------------------------\n# Home map (added by the home page): the selected day's details per outage -\n# the same figures as the Planning dashboard's Jobs calendar, plus the ENID of\n# each transformer. Read-only; uses the calendar's own readers and caches.\n# ---------------------------------------------------------------------------\n# ---------------------------------------------------------------------------\n# District names: 'Lanark' is always shown as 'Lanarkshire'. Every table read\n# into Python (parquet / Excel) and the High level planning rows are tidied\n# once when they're read, so all tools, dashboards and exports agree.\n# ---------------------------------------------------------------------------\ndef _gx_pyarrow_flags():\n    \"\"\"pandas works out which pyarrow it has when pandas is imported. In the browser pyarrow is\n    only loaded later (first parquet), so the flags can be stale and pandas then registers its\n    pyarrow types twice ('A type extension with name pandas.period already defined').\n    Refresh the flags once pyarrow is there, and undo a half-finished registration.\"\"\"\n    import sys, re as _re\n    try:\n        import pyarrow as pa\n    except ImportError:\n        return\n    try:\n        from pandas.util.version import Version\n        v = Version(Version(pa.__version__).base_version)\n        for modname in (\"pandas.compat.pyarrow\", \"pandas.compat\"):\n            mod = sys.modules.get(modname)\n            if not mod or getattr(mod, \"_gx_pa\", False):\n                continue\n            for name in list(vars(mod)):\n                m = _re.match(r\"pa_version_under(\\d+)p(\\d+)$\", name)\n                if m:\n                    setattr(mod, name, v < Version(f\"{m.group(1)}.{m.group(2)}\"))\n            mod._gx_pa = True\n    except Exception:\n        pass\n    if \"pandas.core.arrays.arrow.extension_types\" not in sys.modules:\n        for t in (\"pandas.period\", \"pandas.interval\"):\n            try:\n                pa.unregister_extension_type(t)\n            except Exception:\n                pass\n\n\ndef _gx_district_fix():\n    import re as _re\n    import pandas as _pd\n    if getattr(_pd, \"_gx_lanark\", False):\n        return\n    _pd._gx_lanark = True\n    _is_l = _re.compile(r\"^\\s*lanark\\s*$\", _re.I)\n\n    def _shire(v):                       # keep the file's own style: LANARK -> LANARKSHIRE, lanark -> lanarkshire\n        t = str(v).strip()\n        return \"LANARKSHIRE\" if t.isupper() else (\"lanarkshire\" if t.islower() else \"Lanarkshire\")\n    _pd._gx_shire = _shire\n    _pd._gx_is_l = _is_l\n\n    def fix_df(df):\n        try:\n            if not isinstance(df, _pd.DataFrame):\n                return df\n            for c in df.columns:\n                n = str(c).strip().lower()\n                if not (\"shire\" in n or \"district\" in n):\n                    continue\n                s = df[c]\n                if isinstance(s.dtype, _pd.CategoricalDtype):\n                    hits = [x for x in s.cat.categories if isinstance(x, str) and _is_l.match(x)]\n                    if hits:\n                        df[c] = s.astype(object).replace({x: _shire(x) for x in hits})\n                    continue\n                if not (s.dtype == object or _pd.api.types.is_string_dtype(s)):\n                    continue\n                hits = [x for x in s.dropna().unique() if isinstance(x, str) and _is_l.match(x)]\n                if hits:\n                    df[c] = s.replace({x: _shire(x) for x in hits})\n        except Exception:\n            pass\n        return df\n\n    def wrap(fn, parquet=False):\n        def inner(*a, **k):\n            if parquet:\n                _gx_pyarrow_flags()\n            try:\n                out = fn(*a, **k)\n            except Exception as e:\n                if parquet and \"already defined\" in str(e):\n                    _gx_pyarrow_flags()\n                    out = fn(*a, **k)\n                else:\n                    raise\n            if isinstance(out, dict):\n                return {key: fix_df(v) for key, v in out.items()}\n            return fix_df(out)\n        inner.__wrapped__ = fn\n        return inner\n    _pd.read_parquet = wrap(_pd.read_parquet, parquet=True)\n    _pd.read_excel = wrap(_pd.read_excel)\n    _pd.read_csv = wrap(_pd.read_csv)\n\n\ndef _gx_programme_fix(C):\n    if getattr(C, \"_gx_lanark\", False):\n        return\n    C._gx_lanark = True\n    import re as _re\n    _is_l = _re.compile(r\"^\\s*lanark\\s*$\", _re.I)\n    _rp = C.read_programme\n\n    def read_programme(*a, **k):\n        rows = _rp(*a, **k)\n        for r in rows or []:\n            try:\n                v = r.get(\"District\")\n                if isinstance(v, str) and _is_l.match(v):\n                    t = v.strip()\n                    r[\"District\"] = \"LANARKSHIRE\" if t.isupper() else (\"lanarkshire\" if t.islower() else \"Lanarkshire\")\n            except Exception:\n                pass\n        return rows\n    C.read_programme = read_programme\n\n\ndef _gx_install_hooks():\n    \"\"\"Patch pandas / the planning reader right after they are first imported - never import\n    them here (pandas must not be imported before pyarrow is loaded in the browser).\"\"\"\n    import sys\n    import importlib.abc\n    import importlib.machinery\n    after = {\"pandas\": lambda m: _gx_district_fix(), \"tool_outage_calendar\": _gx_programme_fix}\n    for name, fn in list(after.items()):\n        if name in sys.modules:\n            fn(sys.modules[name])\n            after.pop(name)\n    if not after:\n        return\n\n    class _GxHook(importlib.abc.MetaPathFinder):\n        def find_spec(self, name, path=None, target=None):\n            if name not in after:\n                return None\n            spec = importlib.machinery.PathFinder.find_spec(name, path)\n            if spec is None or spec.loader is None:\n                return None\n            fn, loader = after.pop(name), spec.loader\n            orig = loader.exec_module\n\n            def exec_module(module, _orig=orig, _fn=fn):\n                _orig(module)\n                try:\n                    _fn(module)\n                except Exception:\n                    pass\n            loader.exec_module = exec_module\n            if not after and self in sys.meta_path:\n                sys.meta_path.remove(self)\n            return spec\n    sys.meta_path.insert(0, _GxHook())\n\n\n_gx_install_hooks()\n\nHOME_CHECKS = (\"Access\", \"Live line poling\", \"Jointers\", \"Generators\", \"Battery Pods\", \"Materials\")\n\n\nimport os\nimport re\n_GX_TRK = {}\n\n\ndef _gx_hhmm(v):\n    \"\"\"Schedule start / finish -> 'HH:MM' (time, datetime, Excel fraction or text).\"\"\"\n    import datetime as _dt\n    if v is None:\n        return \"\"\n    if isinstance(v, _dt.datetime):\n        return v.strftime(\"%H:%M\")\n    if isinstance(v, _dt.time):\n        return v.strftime(\"%H:%M\")\n    if isinstance(v, (int, float)) and not isinstance(v, bool):\n        f = float(v) % 1.0\n        if f == 0 and float(v) >= 1:\n            return \"\"\n        m = int(round(f * 24 * 60))\n        return f\"{(m // 60) % 24:02d}:{m % 60:02d}\"\n    t = str(v).strip()\n    mm = re.match(r\"^(\\d{1,2})[:.h](\\d{2})\", t)\n    if mm:\n        return f\"{int(mm.group(1)):02d}:{mm.group(2)}\"\n    mm = re.match(r\"^(\\d{1,2})\\s*(am|pm)$\", t, re.I)\n    if mm:\n        h = int(mm.group(1)) % 12 + (12 if mm.group(2).lower() == \"pm\" else 0)\n        return f\"{h:02d}:00\"\n    return t[:12]\n\n\ndef _gx_tracker(path, password):\n    \"\"\"Generator Tracker rows (read once per file version; nothing kept on disk).\"\"\"\n    import tool_generator_sync as G\n    st = (path, os.path.getmtime(path), password or \"\")\n    if _GX_TRK.get(\"stamp\") == st:\n        return _GX_TRK[\"data\"], None\n    raw = open(path, \"rb\").read()\n    if raw[:4] != b\"PK\\x03\\x04\" and not password:\n        return None, \"NEEDPW:The Generator Tracker is password protected \u2013 type its password below.\"\n    try:\n        plain, _ = G.decrypt_if_needed(raw, password or \"\")\n    except Exception:\n        if raw[:4] != b\"PK\\x03\\x04\":\n            return None, \"NEEDPW:That password didn't open the Generator Tracker \u2013 try again.\"\n        raise\n    try:\n        data = G.read_tracker(plain)\n    except Exception as e:\n        return None, f\"Generator Tracker not read: {e}\"\n    _GX_TRK.update(stamp=st, data=data)\n    return data, None\n\n\ndef _gx_txt(v):\n    if v is None:\n        return \"\"\n    if isinstance(v, float) and v.is_integer():\n        v = int(v)\n    return str(v).strip()\n\n\ndef home_day(outage_path=\"\", master_path=\"\", password=\"\", day=\"\", roster=None, absence=None, log=print,\n             tracker_path=\"\", tracker_password=None):\n    import pandas as pd\n    import dash_tracker as D\n    import tool_outage_calendar as C\n    try:\n        rows = C.programme(_need(outage_path, \"High level planning workbook\"), password or \"\")\n    except C.NeedPassword as e:\n        return {\"need_password\": True, \"message\": str(e)}\n    except RuntimeError as e:\n        raise UserError(f\"Couldn't read the High level planning workbook: {e}\")\n    sel = pd.Timestamp(day).date()\n    rows = [r for r in C.with_enrichment(rows) if r[\"Outage Date\"] == sel]\n    res = {\"day\": sel.isoformat(), \"team\": None, \"has_master\": False, \"master_note\": \"\", \"outages\": {},\n           \"has_tracker\": False, \"tracker_note\": \"\"}\n    trk_rows = []\n    if tracker_path:\n        data, note = _gx_tracker(tracker_path, password if tracker_password is None else tracker_password)\n        if data is not None:\n            res[\"has_tracker\"] = True\n            trk_rows = [t for t in data[\"rows\"] if t.get(\"_date\") == sel]\n        else:\n            note = note or \"\"\n            if note.startswith(\"NEEDPW:\"):\n                res[\"tracker_need_password\"] = True\n                note = note[7:]\n            res[\"tracker_note\"] = note\n\n    # teams: the roster + absence CSVs loaded in the Outage Calendar / Planning dashboard\n    if roster is not None:\n        C.TEAM[\"roster\"] = roster or \"\"\n    if absence is not None:\n        C.TEAM[\"absence\"] = [p for p in absence if p]\n    try:\n        tc = C.team_context()\n    except RuntimeError:\n        tc = None\n    if tc:\n        tb = C.team_breakdown(sel, *tc)\n        res[\"team\"] = {\"complete\": tb[\"complete_teams\"], \"incomplete\": tb[\"incomplete_teams\"],\n                       \"diggers\": tb[\"digger_drivers\"], \"jointers\": tb[\"jointers\"], \"lorry\": tb[\"lorry_drivers\"],\n                       \"leaders_off\": tb[\"leaders_off\"], \"lines\": C._team_breakdown_lines(tb)}\n\n    # Master: the selected day's rows (dated by Plan1, like the Outage Calendar), rolled up per\n    # circuit - and per project as a fallback - with the calendar's rules: recover poles\n    # (single x1, 'A' / 'H' x2), transformers (with ENIDs), Noja / Soule / ABSW, the main job.\n    import re as _re\n    def _num(v):\n        t = C._s(v).replace(\"\\u00a0\", \"\").replace(\",\", \"\").replace(\"\\u00a3\", \"\")\n        t = _re.sub(r\"^\\((.*)\\)$\", r\"-\\1\", t)\n        q = pd.to_numeric(t, errors=\"coerce\")\n        return 0.0 if pd.isna(q) else float(q)\n    def _ckey(v):\n        t = C._s(v).upper().replace(\"\\u2013\", \"-\").replace(\"\\u2014\", \"-\")\n        t = _re.sub(r\"\\s*([-/])\\s*\", r\"\\1\", t)\n        t = _re.sub(r\"\\s+(K?V)\\b\", r\"\\1\", t)\n        return _re.sub(r\"\\s+\", \" \", t).strip()\n    def _pkey(v):\n        return _re.sub(r\"[^A-Z0-9]+\", \" \", C._s(v).upper()).strip()\n    STOP = {\"rebuild\", \"refurb\", \"spur\", \"mainline\", \"primary\", \"absw\", \"soule\", \"noja\", \"road\", \"phase\", \"upgrade\", \"poles\", \"changes\",\n            \"cable\", \"west\", \"east\", \"north\", \"south\", \"ayrshire\", \"lanark\", \"lanarkshire\", \"glasgow\", \"scotland\", \"route\", \"routemap\",\n            \"temp\", \"recovery\", \"farm\", \"line\", \"lines\", \"pole\", \"connections\", \"reinforcement\", \"windfarm\"}\n    def _words(t):\n        return {w for w in _re.findall(r\"[a-z]{4,}\", C._s(t).lower()) if w not in STOP}\n    def _codes(t):\n        return {\"SP\" + m for m in _re.findall(r\"\\bsp\\s?(\\d{5})\\b\", C._s(t).lower())}\n    by_circ, by_proj, by_code = {}, {}, {}\n    mp = master_path if master_path and os.path.exists(master_path) else None\n    if mp:\n        try:\n            try:\n                _df, f, cols, _meta = D._filtered(mp, None, {\"date_field\": \"Plan1\"})\n            except Exception:\n                _df, f, cols, _meta = D._filtered(mp, None, None)\n            if f[\"_date\"].notna().any():\n                res[\"has_master\"] = True\n                day_rows = f[f[\"_date\"].dt.date == sel]\n                res[\"master_rows\"] = int(len(day_rows))\n                item_c, pole_c, circ_c = cols[\"item_col\"], cols.get(\"pole_col\"), cols[\"circuit_col\"]\n                q_c, proj_c, job_c = cols.get(\"qsub_col\"), cols.get(\"project_col\"), cols.get(\"job_col\") or \"job\"\n                dist_c = cols.get(\"district_col\")\n                reg_c = \"region\" if \"region\" in day_rows.columns else None\n                single = D.normalize_item(\"Recover single pole, up to and including 15 metres in height, and reinstate, all ground conditions\")\n                ah = D.normalize_item(D.HV_POLE_KEY)\n                tx_pairs = [(p.lower(), lab) for p, lab in C.TRANSFORMER_LABELS.items()]\n                sw_pairs = [(p.lower(), lab) for lab, ps in C.SWITCH_CATEGORIES.items() for p in ps]\n                planned_circs = {_ckey(x.get(\"Circuit\")) for x in rows}\n                for _, r in day_rows.iterrows():\n                    ck_ = _ckey(r.get(circ_c))\n                    pk_ = _pkey(r.get(proj_c)) if proj_c else \"\"\n                    desc = C._s(r.get(item_c))\n                    dl, it = desc.lower(), D.normalize_item(desc)\n                    q = _num(r.get(q_c)) if q_c else 0.0\n                    enid = C._s(r.get(pole_c)) if pole_c else \"\"\n                    job = C._s(r.get(job_c))\n                    reg = C._s(r.get(reg_c)) if reg_c else \"\"\n                    dist = C._s(r.get(dist_c)).lower() if dist_c else \"\"\n                    # the project fallback only uses Master rows whose circuit no planning row names\n                    for key, store in ((ck_, by_circ), (\"\" if ck_ in planned_circs else pk_, by_proj)):\n                        if not key:\n                            continue\n                        st = store.setdefault(key, {\"poles\": 0.0, \"tx\": {}, \"sw\": {}, \"jobs\": {}, \"regions\": {}, \"words\": set(),\n                                                    \"codes\": set(), \"district\": dist, \"key\": key})\n                        if it == single:\n                            st[\"poles\"] += q\n                        elif it == ah:\n                            st[\"poles\"] += q * D.HV_POLE_MULTIPLIER\n                        lab = next((l for p, l in tx_pairs if dl.startswith(p)), None)\n                        if lab:\n                            t = st[\"tx\"].setdefault(lab, {\"n\": 0.0, \"enids\": []})\n                            t[\"n\"] += q\n                            if enid and q and enid not in t[\"enids\"]:\n                                t[\"enids\"].append(enid)\n                        lab = next((l for p, l in sw_pairs if dl.startswith(p)), None)\n                        if lab:\n                            st[\"sw\"][lab] = st[\"sw\"].get(lab, 0.0) + q\n                        if job:\n                            if job not in st[\"jobs\"]:\n                                st[\"words\"] |= _words(job)\n                                st[\"codes\"] |= _codes(job)\n                            st[\"jobs\"][job] = st[\"jobs\"].get(job, 0) + 1\n                        if reg:\n                            st[\"regions\"][reg] = st[\"regions\"].get(reg, 0) + 1\n                        st[\"codes\"] |= _codes(r.get(circ_c))\n                for st in by_circ.values():\n                    for c in st[\"codes\"]:\n                        by_code.setdefault(c, []).append(st)\n            else:\n                res[\"master_note\"] = \"No usable dates in the Master file.\"\n        except Exception as e:\n            res[\"master_note\"] = f\"Master figures not available: {e}\"\n\n    def _match(r):\n        \"\"\"Planning row -> (Master group, how): SP circuit code, circuit name, shared place words, project.\"\"\"\n        txt = \" \".join(C._s(r.get(k)) for k in (\"Circuit\", \"Scheme\", \"Project\"))\n        dist = C._s(r.get(\"District\")).lower()[:4]\n        for c in sorted(_codes(txt)):\n            if c in by_code:\n                return by_code[c][0], \"code\"\n        ck = _ckey(r.get(\"Circuit\"))\n        if ck in by_circ:\n            return by_circ[ck], \"circuit\"\n        w = _words(txt)\n        best, score = None, 0\n        for st in by_circ.values():\n            if dist and st[\"district\"] and st[\"district\"][:4] != dist:\n                continue\n            sc = len(w & st[\"words\"])\n            if sc > score:\n                best, score = st, sc\n        if best is not None:\n            return best, \"words\"\n        pk = _pkey(r.get(\"Project\"))\n        if pk in by_proj:\n            return by_proj[pk], \"project\"\n        return None, \"\"\n\n    for r in rows:\n        st, how = _match(r)\n        st = st or {}\n        sw = st.get(\"sw\", {})\n        comments = {lab: txt for lab, txt in r.get(\"_comments\", [])}\n        mine = _words(\" \".join(C._s(r.get(k)) for k in (\"Circuit\", \"Scheme\", \"Project\")))\n        segs = sorted(st.get(\"jobs\", {}).items(), key=lambda kv: (-len(mine & _words(kv[0])), -kv[1]))[:8]\n        res[\"outages\"][r[\"_id\"]] = {\n            \"in_master\": bool(st), \"match\": how if st else \"\",\n            \"mkey\": ((\"p:\" if how == \"project\" else \"c:\") + st[\"key\"]) if st else \"\",\n            \"poles\": st.get(\"poles\", 0.0) if st else None,\n            \"tx\": [{\"label\": lab, \"n\": v[\"n\"], \"enids\": v[\"enids\"]} for lab, v in sorted(st.get(\"tx\", {}).items()) if v[\"n\"]],\n            \"noja\": sw.get(\"Noja\", 0.0), \"soule\": sw.get(\"Soule\", 0.0),\n            \"absw\": sw.get(\"ABSW 11kV\", 0.0) + sw.get(\"ABSW 33kV\", 0.0),\n            \"job\": max(st[\"jobs\"], key=st[\"jobs\"].get) if st.get(\"jobs\") else \"\",\n            \"segments\": [[j, n] for j, n in segs],\n            \"regions\": [k for k, _ in sorted(st.get(\"regions\", {}).items(), key=lambda kv: -kv[1])][:3],\n            \"circuit\": _ckey(r.get(\"Circuit\")),\n            \"customers\": C._s(r.get(\"_customers\")),\n            \"generators\": comments.get(\"Generators\", \"\"), \"battery\": comments.get(\"Battery Pods\", \"\"),\n            \"checks\": [[lab, comments[lab]] for lab in HOME_CHECKS if comments.get(lab)],\n            \"gen_pdfs\": list(r.get(\"_generator_pdfs\") or []),\n            \"folder\": r.get(\"_outage_link\") or \"\",          # outage folder (Outage # / HV link) - kept in memory only\n        }\n        if trk_rows:\n            import tool_generator_sync as G\n            out = res[\"outages\"][r[\"_id\"]]\n            me = {\"district\": r.get(\"District\"), \"outage\": r.get(\"Outage #\"), \"circuit\": r.get(\"Circuit\"), \"_date\": sel, \"pm\": r.get(\"SPEN PM\")}\n            ko = G.k_outage(me[\"outage\"])\n            tmine = []\n            for t in trk_rows:\n                if G.match_score(me, t) is None:\n                    continue\n                if (ko and G.k_outage(t.get(\"outage\")) == ko) or (not ko and G.same_circuit(me[\"circuit\"], t.get(\"circuit\"))) \\\n                        or (ko and not G.k_outage(t.get(\"outage\")) and G.same_circuit(me[\"circuit\"], t.get(\"circuit\"))):\n                    tmine.append(t)\n            gens = []\n            for t in tmine:\n                g = {\"type\": _gx_txt(t.get(\"type\")), \"capacity\": _gx_txt(t.get(\"capacity\")), \"multiplier\": _gx_txt(t.get(\"multiplier\")),\n                     \"phase\": _gx_txt(t.get(\"phase\")), \"cable\": _gx_txt(t.get(\"cable\")),\n                     \"connection\": _gx_txt(t.get(\"connection\")), \"isolation\": _gx_txt(t.get(\"isolation\")), \"provider\": _gx_txt(t.get(\"provider\")),\n                     \"pte\": _gx_txt(t.get(\"pte\")), \"contact\": _gx_txt(t.get(\"contact\")), \"w3w\": _gx_txt(t.get(\"w3w\")),\n                     \"status\": _gx_txt(t.get(\"status\")), \"start\": _gx_hhmm(t.get(\"start\")), \"finish\": _gx_hhmm(t.get(\"finish\"))}\n                if any(g[k] for k in (\"type\", \"capacity\", \"provider\", \"pte\", \"start\", \"finish\")):\n                    gens.append(g)\n            out[\"gens\"] = gens\n            st = sorted(g[\"start\"] for g in gens if re.match(r\"^\\d\\d:\\d\\d$\", g[\"start\"]))\n            fi = sorted(g[\"finish\"] for g in gens if re.match(r\"^\\d\\d:\\d\\d$\", g[\"finish\"]))\n            if st or fi:\n                out[\"hours\"] = {\"start\": st[0] if st else \"\", \"finish\": fi[-1] if fi else \"\"}\n    return res\n\n\n# ---------------------------------------------------------------------------\n# Tool 1 - Target Price -> Control File (with the options of the web page)\n# ---------------------------------------------------------------------------\ndef tp_master_info(master, log=print):\n    import tool_tp_to_cf\n    return tool_tp_to_cf.master_info(_need(master, \"Master file\"), log=log)\n\n\ndef tp_analyze(tp, log=print, threshold=90, sheets=None, master=None, sources=None):\n    import tool_tp_to_cf\n    return tool_tp_to_cf.analyze(_need(tp, \"Target Price file\"), threshold=int(threshold or 90), log=log,\n                                 sheets=sheets, master_path=master or None, sources=sources)\n\n\ndef tp_run(control, tp, choices=None, log=print, threshold=90, seg_threshold=90, sheets=None, pm=None,\n           master=None, sources=None):\n    import tool_tp_to_cf\n    return tool_tp_to_cf.run(_need(control, \"Template_CF\"), _need(tp, \"Target Price file\"),\n                             choices=choices or [], output_dir=_outdir(), log=log,\n                             threshold=int(threshold or 90), seg_threshold=int(seg_threshold or 90),\n                             sheets=sheets, pm=pm, master_path=master or None, sources=sources)\n";
+/* map search: the Master folded for the search bar, a pole's work instructions, the map that shows a pole */
+PY_SOURCES["bridge.py"] += "\n\n# ---------------------------------------------------------------------------\n# Map search (added by the home page): one compact index of the Master for the\n# search bar (poles, circuits, projects, project managers), a pole's work\n# instructions and the access / workpack map that shows the pole.\n# Same rules as the Outage Calendar / home map (tool_outage_calendar.mcf_frame):\n# recover poles = single x1, 'A' / 'H' x2; transformers, Noja, Soule, ABSW by\n# description. Status per row, as in the Network Job Tracker:\n#   done      = a real Done date\n#   planned   = no Done date, a real Plan1 date\n#   unplanned = neither (the tracker's \"Unplanned\")\n# ---------------------------------------------------------------------------\n_HS_CACHE = {}\n\n\ndef _hs_text(s):\n    import pandas as pd\n    t = s.astype(\"string\").str.strip().fillna(\"\")\n    return t.mask(t.str.lower().isin([\"nan\", \"none\", \"nat\", \"<na>\", \"null\"]), \"\")\n\n\ndef _hs_frame(path):\n    \"\"\"The Master (read once, shared with the dashboards / home map) -> one light frame.\"\"\"\n    import pandas as pd\n    import dash_tracker as D\n    import tool_outage_calendar as C\n    key = (path, os.path.getmtime(path))\n    if key in _HS_CACHE:\n        return _HS_CACHE[key]\n    _HS_CACHE.clear()\n    raw = D._raw(path)\n    cols = D._clean_cols(raw, None)\n    item_c, q_c, circ_c = cols[\"item_col\"], cols[\"qsub_col\"], cols[\"circuit_col\"]\n    if not item_c or not circ_c:\n        raise UserError(\"The Master file has no description / circuit column.\")\n    pole_c = cols.get(\"pole_col\")\n    pm_c = next((c for c in (\"project manager\", \"project_manager\", \"pm\") if c in raw.columns), None)\n    sf_c = \"sourcefile\" if \"sourcefile\" in raw.columns else None\n    m = C.mcf_frame(raw, date_series=pd.Series(pd.Timestamp(\"2000-01-01\"), index=raw.index),\n                    desc_col=item_c, qsub_col=q_c or \"qsub\", total_col=cols.get(\"total_col\") or \"total\",\n                    circuit_col=circ_c, district_col=cols.get(\"district_col\") or \"district\",\n                    project_col=cols.get(\"project_col\") or \"project\", job_col=cols.get(\"job_col\") or \"job\")\n    m.index = raw.index\n    p1 = D._real_dates(raw, \"plan1\")\n    dn = D._real_dates(raw, \"done\")\n    st = pd.Series(2, index=raw.index, dtype=\"int8\")\n    st[p1.notna()] = 1\n    st[dn.notna()] = 0\n    f = pd.DataFrame({\n        \"circuit\": m[\"circuit\"].astype(str).values,\n        \"project\": m[\"project\"].astype(str).values,\n        \"pm\": (_hs_text(raw[pm_c]) if pm_c else pd.Series(\"\", index=raw.index)).values,\n        \"sf\": (_hs_text(raw[sf_c]) if sf_c else pd.Series(\"\", index=raw.index)).values,\n        \"district\": m[\"district\"].astype(str).str.lower().values,\n        \"job\": m[\"job\"].astype(str).values,\n        \"enid\": (_hs_text(raw[pole_c]) if pole_c else pd.Series(\"\", index=raw.index)).values,\n        \"status\": st.values,\n        \"p1\": p1.dt.strftime(\"%Y-%m-%d\").fillna(\"\").values,\n        \"dn\": dn.dt.strftime(\"%Y-%m-%d\").fillna(\"\").values,\n        \"poles\": m[\"poles\"].astype(float).values,\n        \"tx\": m[\"tx\"].notna().astype(float).values * m[\"qsub\"].astype(float).values,\n        \"noja\": (m[\"sw\"] == \"Noja\").astype(float).values * m[\"qsub\"].astype(float).values,\n        \"soule\": (m[\"sw\"] == \"Soule\").astype(float).values * m[\"qsub\"].astype(float).values,\n        \"absw\": m[\"sw\"].isin([\"ABSW 11kV\", \"ABSW 33kV\"]).astype(float).values * m[\"qsub\"].astype(float).values,\n    }, index=raw.index)\n    f.loc[f[\"circuit\"].str.lower().isin([\"\", \"nan\", \"none\", \"<na>\"]), \"circuit\"] = \"\"\n    _HS_CACHE[key] = (f, cols)\n    return _HS_CACHE[key]\n\n\ndef home_search_index(master_path=\"\", log=print):\n    \"\"\"The whole Master folded into small tables for the search bar (sent once, searched in the page).\"\"\"\n    import re as _re\n    import pandas as pd\n    mp = _need(master_path, \"Master file\")\n    f, _cols = _hs_frame(mp)\n    S, codes = {}, {}\n    for k in (\"circuit\", \"project\", \"pm\", \"sf\", \"district\", \"job\"):\n        cat = pd.Categorical(f[k])\n        S[k] = [str(x) for x in cat.categories]\n        codes[k] = cat.codes\n    g = pd.DataFrame({k: codes[k] for k in (\"circuit\", \"project\", \"pm\", \"sf\", \"district\")})\n    g[\"status\"] = f[\"status\"].values\n    for k in (\"poles\", \"tx\", \"noja\", \"soule\", \"absw\"):\n        g[k] = f[k].values\n    g[\"n\"] = 1\n    g[\"p1min\"] = f[\"p1\"].where(f[\"status\"].values == 1, \"\").values\n    g[\"p1max\"] = f[\"p1\"].where(f[\"status\"].values == 1, \"\").values\n    g[\"dnmax\"] = f[\"dn\"].values\n    keys = [\"circuit\", \"project\", \"pm\", \"sf\", \"district\", \"status\"]\n    agg = g.groupby(keys, sort=False).agg(poles=(\"poles\", \"sum\"), tx=(\"tx\", \"sum\"), noja=(\"noja\", \"sum\"),\n                                          soule=(\"soule\", \"sum\"), absw=(\"absw\", \"sum\"), n=(\"n\", \"sum\"),\n                                          p1max=(\"p1max\", \"max\"), dnmax=(\"dnmax\", \"max\"))\n    # earliest planned date: blanks would win a min(), so they're left out first\n    pl = g[g[\"p1min\"] != \"\"].groupby(keys, sort=False)[\"p1min\"].min()\n    agg = agg.join(pl.rename(\"p1min\"))\n    agg[\"p1min\"] = agg[\"p1min\"].fillna(\"\")\n    rnd = lambda v: round(float(v), 2)\n    rows = [[int(k[0]), int(k[1]), int(k[2]), int(k[3]), int(k[4]), int(k[5]),\n             rnd(r.poles), rnd(r.tx), rnd(r.noja), rnd(r.soule), rnd(r.absw), int(r.n), r.p1min, r.p1max, r.dnmax]\n            for k, r in zip(agg.index, agg.itertuples(index=False))]\n    # poles: one entry per (enid, circuit, source file) - the plan1 / done dates and the main job\n    pe = f[f[\"enid\"] != \"\"]\n    pg = pd.DataFrame({\"enid\": pe[\"enid\"].values, \"circuit\": codes[\"circuit\"][f[\"enid\"].values != \"\"],\n                       \"project\": codes[\"project\"][f[\"enid\"].values != \"\"], \"pm\": codes[\"pm\"][f[\"enid\"].values != \"\"],\n                       \"sf\": codes[\"sf\"][f[\"enid\"].values != \"\"], \"district\": codes[\"district\"][f[\"enid\"].values != \"\"],\n                       \"job\": codes[\"job\"][f[\"enid\"].values != \"\"], \"status\": pe[\"status\"].values,\n                       \"p1\": pe[\"p1\"].values, \"dn\": pe[\"dn\"].values})\n    pk = [\"enid\", \"circuit\", \"sf\"]\n    first = pg.groupby(pk, sort=False).agg(project=(\"project\", \"first\"), pm=(\"pm\", \"first\"), district=(\"district\", \"first\"),\n                                           smin=(\"status\", \"min\"), smax=(\"status\", \"max\"), n=(\"status\", \"size\"))\n    # the most frequent job of each pole (no per-group Python functions: fast in the browser)\n    jc = pg.groupby(pk + [\"job\"], sort=False).size().reset_index(name=\"c\").sort_values(\"c\", ascending=False, kind=\"stable\")\n    first = first.join(jc.drop_duplicates(pk).set_index(pk)[\"job\"])\n    def _dates(col):\n        d = pg.loc[pg[col] != \"\", pk + [col]].drop_duplicates().sort_values(col)\n        return d.groupby(pk, sort=False)[col].agg(\"|\".join)\n    first = first.join(_dates(\"p1\").rename(\"p1s\")).join(_dates(\"dn\").rename(\"dns\"))\n    poles = [[k[0], int(k[1]), int(k[2]), int(r.project), int(r.pm), int(r.district), int(r.job),\n              # pole status: done when every row is done, unplanned when no row has a date, otherwise planned\n              0 if r.smax == 0 else (2 if r.smin == 2 else 1),\n              r.p1s if isinstance(r.p1s, str) else \"\", r.dns if isinstance(r.dns, str) else \"\", int(r.n)]\n             for k, r in zip(first.index, first.itertuples(index=False))]\n\n    def _ck(v):                                   # the home map's circuit key (home_day _ckey)\n        t = str(v or \"\").upper().replace(\"\u2013\", \"-\").replace(\"\u2014\", \"-\")\n        t = _re.sub(r\"\\s*([-/])\\s*\", r\"\\1\", t)\n        t = _re.sub(r\"\\s+(K?V)\\b\", r\"\\1\", t)\n        return _re.sub(r\"\\s+\", \" \", t).strip()\n    S[\"ckey\"] = [_ck(c) for c in S[\"circuit\"]]\n    return {\"name\": os.path.basename(mp), \"rows\": int(len(f)), \"S\": S, \"agg\": rows, \"poles\": poles,\n            \"agg_cols\": [\"circuit\", \"project\", \"pm\", \"sf\", \"district\", \"status\", \"poles\", \"tx\", \"noja\", \"soule\", \"absw\",\n                         \"n\", \"p1min\", \"p1max\", \"dnmax\"],\n            \"pole_cols\": [\"enid\", \"circuit\", \"sf\", \"project\", \"pm\", \"district\", \"job\", \"status\", \"p1\", \"done\", \"n\"]}\n\n\ndef _hs_fitz(WI):\n    \"\"\"tool_work_instructions keeps fitz = None when it was first imported before PyMuPDF was\n    loaded - pick it up now, so the Work Instructions tool's map scan keeps working too.\"\"\"\n    if getattr(WI, \"fitz\", None) is None:\n        try:\n            import fitz\n            WI.fitz = fitz\n        except ImportError:\n            pass\n\n\ndef home_pole(master_path=\"\", pole=\"\", log=print):\n    \"\"\"One pole: its work instructions, built with the Work Instructions tool's own rules\n    (one block per Plan1 date and source file, entries in workflow order).\"\"\"\n    import pandas as pd\n    import tool_work_instructions as WI\n    import dash_tracker as D\n    _hs_fitz(WI)\n    mp = _need(master_path, \"Master file\")\n    f, cols = _hs_frame(mp)\n    raw = D._raw(mp)\n    pole = str(pole or \"\").strip()\n    sel = f.index[f[\"enid\"].values == pole]\n    if not len(sel):\n        raise UserError(f\"Pole {pole} isn't in the Master.\")\n    r = raw.loc[sel]\n    sub = f.loc[sel]\n    mdc = next((c for c in (\"md poling\", \"mdpoling\") if c in r.columns), None)\n    qc = cols.get(\"qsub_col\")\n    get = lambda c: r[c].tolist() if c and c in r.columns else [\"\"] * len(r)\n    md_v, q_v, cm_v, ty_v = get(mdc), get(qc), get(\"comment\"), get(\"type\")\n    desc_v = get(cols.get(\"item_col\"))\n    blocks, order = {}, []\n    items = []\n    for i, (p1, sf, md_raw, q_raw, cm_raw, ty_raw, desc, stt, dn) in enumerate(zip(\n            sub[\"p1\"].tolist(), sub[\"sf\"].tolist(), md_v, q_v, cm_v, ty_v, desc_v, sub[\"status\"].tolist(), sub[\"dn\"].tolist())):\n        items.append({\"desc\": WI._clean(desc), \"qty\": WI._clean(q_raw), \"type\": WI._clean(ty_raw), \"comment\": WI._clean(cm_raw),\n                      \"plan1\": p1, \"done\": dn, \"status\": int(stt), \"sf\": sf})\n        md = WI._clean(md_raw)\n        if not md or WI._is_junk_mdpoling(md):\n            continue\n        structure, odr, comment_flag, qsub_flag, _m, rule_name = WI.match_mdpoling_rule(md)\n        unit = \"\"\n        if rule_name and WI._normalize_mdpoling(rule_name) in WI._UNIT_ITEM_NAMES_NORM:\n            unit = WI._normalize_length_unit(ty_raw)\n        qty_text, comment_text = WI._build_display_parts(q_raw, cm_raw, comment_flag, qsub_flag, unit)\n        k = (p1, sf)\n        if k not in blocks:\n            blocks[k] = []\n            order.append(k)\n        blocks[k].append({\"md\": md, \"qty\": qty_text, \"comment\": comment_text, \"structure\": structure, \"order\": float(odr), \"i\": i})\n    out_blocks = []\n    for k in sorted(order, key=lambda k: (k[0] == \"\", k[0], order.index(k))):\n        ents = sorted(blocks[k], key=lambda e: (e[\"order\"], e[\"i\"]))\n        out_blocks.append({\"date\": k[0], \"sf\": k[1], \"entries\": ents})\n    s0 = sub.iloc[0]\n    return {\"pole\": pole, \"rows\": int(len(sub)), \"blocks\": out_blocks, \"items\": items[:400],\n            \"circuit\": s0[\"circuit\"], \"project\": s0[\"project\"], \"pm\": s0[\"pm\"], \"district\": s0[\"district\"],\n            \"job\": sub[\"job\"].value_counts().index[0] if len(sub) else \"\",\n            \"plan1\": sorted({x for x in sub[\"p1\"] if x}), \"done\": sorted({x for x in sub[\"dn\"] if x})}\n\n\ndef home_find_pole(paths=None, pole=\"\", log=print):\n    \"\"\"Which of these map PDFs shows the pole (the Work Instructions tool's own PDF reader:\n    the map comments, or the page text when a page has none). -> [{path, page, text}]\"\"\"\n    import tool_work_instructions as WI\n    pole = str(pole or \"\").strip()\n    hits = []\n    _hs_fitz(WI)\n    if WI.fitz is None:\n        raise UserError(\"The PDF reader (PyMuPDF) isn't available.\")\n    for p in paths or []:\n        if not str(p).lower().endswith(\".pdf\") or not os.path.exists(p):\n            continue\n        try:\n            idx = WI._read_pdf_pole_locations({\"path\": p})\n        except Exception as e:\n            log(f\"Couldn't read {os.path.basename(p)}: {e}\")\n            continue\n        for loc in idx.get(pole, []):\n            hits.append({\"path\": p, \"page\": int(loc[\"page\"]), \"text\": str(loc.get(\"text\", \"\"))[:200]})\n            break\n    return hits\n";
 
 function homeMapEl(opts = {}){
   const NS = "http://www.w3.org/2000/svg";
@@ -4982,8 +5239,432 @@ function homeMapEl(opts = {}){
 
   /* first draw once the section is in the page (it needs its size) */
   requestAnimationFrame(() => { if (!root.isConnected) return; refresh(true); raf = requestAnimationFrame(frame); setTimeout(() => autoAbsence(false), 1500); });
+  /* the search bar (top right): it moves the map to a pole's Plan1 day and picks out that day's outage */
+  try {
+    if (window.MapSearch) window.MapSearch.attach(root, {
+      goDay: d => { if (d && HM.day !== d) goDay(d); },
+      async outages(day){
+        await load();
+        if (!HM.data || HM.data.need_password) return null;
+        await loadDay(day);
+        return outagesFor(day).list;
+      },
+      flash(f){
+        if (f.day && HM.day !== f.day) goDay(f.day);
+        setTimeout(() => {
+          const o = outs.find(o => o.ids.some(id => f.ids.includes(id)));
+          if (!o || !root.isConnected) return;
+          flashFlag(o.id); focusItem(o.id); setHot(o.id, true); setTimeout(() => setHot(o.id, false), 2400);
+        }, 700);
+      },
+    });
+  } catch(e){ console.warn("Map search:", e); }
   return root;
 }
+
+/* ================= Map search (top right of the map): a pole, a circuit, a project or a project manager.
+   The Master is folded once by Python into small tables (kept in this browser, keyed by the Master's
+   name and size), so typing and every breakdown below run in the page without waiting for Python.
+   Recover poles: single x1, 'A' / 'H' x2 (the Outage Calendar's rule). ================= */
+window.MapSearch = (() => {
+  const ST_LABEL = ["Done", "Planned", "Unplanned"], ST_CLS = ["done", "plan", "unpl"];
+  const MET = [["poles", "Recover poles"], ["tx", "Transformers"], ["soule", "Soule"], ["noja", "Noja"], ["absw", "ABSW"]];
+  const fmt = n => { const v = Math.round((+n || 0) * 100) / 100; return v ? v.toLocaleString("en-GB") : "–"; };
+  const fmtD = s => { if (!s) return ""; const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d).toLocaleDateString("en-GB", {day: "numeric", month: "short", year: "numeric"}); };
+  const fmtDW = s => { if (!s) return ""; const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d).toLocaleDateString("en-GB", {weekday: "short", day: "numeric", month: "short", year: "numeric"}); };
+  const nice = t => String(t || "").replace(/\b([a-z])([a-z]*)/g, (m, a, b) => /^(kv|lv|hv|ohl|tx|sp)$/i.test(m) ? m.toUpperCase() : /^\d/.test(m) ? m : a.toUpperCase() + b).replace(/(\d+)kv\b/gi, "$1kV");
+  const sfShort = s => String(s || "").replace(/\s*-\s*control file.*$/i, "").replace(/\.xlsb$/i, "") || "(no source file)";
+  const nrm = s => String(s || "").toLowerCase().replace(/\s+/g, " ").trim();
+  const tight = s => nrm(s).replace(/[^a-z0-9]/g, "");
+  const todayYMD = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+
+  /* ---------- the index: built by Python once per Master, kept in IndexedDB ---------- */
+  const DB = "gaeltec-search", OS = "index";
+  const idb = () => new Promise((res, rej) => { const r = indexedDB.open(DB, 1); r.onupgradeneeded = () => r.result.createObjectStore(OS); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+  const dbGet = async k => { try { const d = await idb(); return await new Promise(r => { const q = d.transaction(OS).objectStore(OS).get(k); q.onsuccess = () => r(q.result || null); q.onerror = () => r(null); }); } catch(e){ return null; } };
+  const dbPut = async (k, v) => { try { const d = await idb(); await new Promise(r => { const t = d.transaction(OS, "readwrite"); const s = t.objectStore(OS); s.clear(); s.put(v, k); t.oncomplete = r; t.onerror = r; }); } catch(e){} };
+  const VER = "v1:";
+  let IDX = null, IDXKEY = "", building = null;
+  const mkey = () => FILES.master ? VER + FILES.master.name + ":" + FILES.master.size : "";
+  function prep(raw){
+    const S = raw.S, A = raw.agg.map(r => ({c: r[0], p: r[1], m: r[2], f: r[3], d: r[4], s: r[5], poles: r[6], tx: r[7], noja: r[8], soule: r[9], absw: r[10], n: r[11], p1min: r[12], p1max: r[13], dnmax: r[14]}));
+    const poles = new Map();
+    raw.poles.forEach(r => { const e = {enid: r[0], c: r[1], f: r[2], p: r[3], m: r[4], d: r[5], job: r[6], s: r[7], p1: r[8] ? r[8].split("|") : [], dn: r[9] ? r[9].split("|") : [], n: r[10]};
+      const a = poles.get(r[0]); a ? a.push(e) : poles.set(r[0], [e]); });
+    const used = k => { const u = new Set(A.map(a => a[k])); return [...u]; };
+    const items = [];
+    used("c").forEach(i => { const v = S.circuit[i]; if (v) items.push({t: "circuit", i, label: v, k: tight(v)}); });
+    used("p").forEach(i => { const v = S.project[i]; if (v) items.push({t: "project", i, label: nice(v), k: nrm(v)}); });
+    used("m").forEach(i => { const v = S.pm[i]; if (v) items.push({t: "pm", i, label: v, k: nrm(v)}); });
+    const poleKeys = [...poles.keys()].filter(k => k && k.length >= 3).map(k => ({t: "pole", id: k, label: k, k: tight(k)}));
+    return {S, A, poles, items, poleKeys, name: raw.name, rows: raw.rows};
+  }
+  async function index(){
+    const k = mkey();
+    if (!k) return null;
+    if (IDX && IDXKEY === k) return IDX;
+    if (building && building.k === k) return building.p;
+    const p = (async () => {
+      let raw = await dbGet(k);
+      if (!raw){
+        const r = await PY.call("home_search_index", {master_path: FILES.master.path}, {needs: NEED_NT});
+        raw = r.result;
+        if (mkey() === k) dbPut(k, raw);
+      }
+      if (mkey() !== k) return null;
+      IDX = prep(raw); IDXKEY = k;
+      return IDX;
+    })();
+    building = {k, p};
+    p.finally(() => { if (building && building.k === k) building = null; }).catch(() => {});
+    return p;
+  }
+  fileListeners.add(k => { if (k !== "master") return; IDX = null; IDXKEY = ""; if (FILES.master) setTimeout(() => index().catch(() => {}), 2500); });
+
+  function find(X, q){
+    const n = nrm(q), t = tight(q);
+    if (!n) return [];
+    const score = (k, x) => k === x ? 0 : k.startsWith(x) ? 1 : k.includes(x) ? 2 : -1;
+    const out = {pole: [], circuit: [], project: [], pm: []};
+    X.items.forEach(it => { const s = it.t === "circuit" ? score(it.k, t) : Math.max(score(it.k, n), -1); const s2 = s < 0 && it.t !== "circuit" ? (it.k.split(" ").some(w => w.startsWith(n)) ? 1.5 : -1) : s;
+      if (s2 >= 0) out[it.t].push([s2, it]); });
+    if (t.length >= 3){
+      let c = 0;
+      for (const it of X.poleKeys){ const s = score(it.k, t); if (s >= 0){ out.pole.push([s, it]); if (++c > 400) break; } }
+    }
+    const lim = {pole: 8, circuit: 6, project: 5, pm: 5};
+    Object.keys(out).forEach(k => { out[k] = out[k].sort((a, b) => a[0] - b[0] || a[1].label.localeCompare(b[1].label, undefined, {numeric: true})).slice(0, lim[k]).map(x => x[1]); });
+    const digits = /^\d+$/.test(t), sp = /^sp\d*$/.test(t);
+    const order = digits ? ["pole", "circuit", "pm", "project"] : sp ? ["circuit", "pole", "pm", "project"] : ["pm", "project", "circuit", "pole"];
+    return order.filter(k => out[k].length).map(k => [k, out[k]]);
+  }
+
+  /* ---------- sums ---------- */
+  const zero = () => ({poles: 0, tx: 0, noja: 0, soule: 0, absw: 0, n: 0, p1min: "", p1max: "", dnmax: ""});
+  function add(t, a){ MET.forEach(([k]) => t[k] += a[k]); t.n += a.n; if (a.p1min && (!t.p1min || a.p1min < t.p1min)) t.p1min = a.p1min;
+    if (a.p1max && a.p1max > t.p1max) t.p1max = a.p1max; if (a.dnmax && a.dnmax > t.dnmax) t.dnmax = a.dnmax; }
+  /* planned work's Plan1 dates: "from … to …" (a Plan1 in the past without a Done date is still "planned") */
+  const p1Range = x => !x.p1min ? "" : x.p1min === x.p1max ? "Plan1 " + fmtD(x.p1min) : `Plan1 ${fmtD(x.p1min)} → ${fmtD(x.p1max)}`;
+  function bySt(rows){ const t = [zero(), zero(), zero()]; rows.forEach(a => add(t[a.s], a)); return t; }
+  const sumPoles = t => t.reduce((x, s) => x + s.poles, 0);
+
+  /* ---------- the search bar ---------- */
+  function attach(root, api){
+    const grid = root.querySelector(".gh-grid");
+    if (!grid || grid.querySelector(".gs-bar")) return;
+    const bar = h(`<div class="gs-bar" role="search">
+      <div class="gs-box"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input type="search" spellcheck="false" autocomplete="off" placeholder="Search a pole, circuit, project or PM" aria-label="Search a pole, circuit, project or project manager">
+        <kbd title="Press / to search">/</kbd><button class="gs-clear" title="Clear" hidden>✕</button></div>
+      <div class="gs-drop" hidden></div></div>`);
+    const inp = $("input", bar), drop = $(".gs-drop", bar), clr = $(".gs-clear", bar), kbd = $("kbd", bar);
+    grid.append(bar);
+    let sel = -1, opts = [], tok = 0;
+    const close = () => { drop.hidden = true; sel = -1; };
+    const paintSel = () => drop.querySelectorAll(".gs-opt").forEach((n, i) => { n.classList.toggle("on", i === sel); if (i === sel) n.scrollIntoView({block: "nearest"}); });
+    async function suggest(){
+      const q = inp.value, my = ++tok;
+      clr.hidden = !q; kbd.hidden = !!q;
+      if (!q.trim()){ close(); return; }
+      drop.hidden = false;
+      if (!FILES.master){
+        drop.innerHTML = `<div class="gs-msg"><b>Add the Master file to search</b><span>Poles, circuits, projects and PMs come from the Master (.parquet).</span><button class="gh-btn">⇪ Choose the Master file</button></div>`;
+        $("button", drop).onclick = async () => { const f = await pickFile(SLOTS.master.types.join(",")); if (f){ try { await setSlotFile("master", f); suggest(); } catch(e){ alert("Couldn't load the file: " + e.message); } } };
+        return;
+      }
+      if (!IDX || IDXKEY !== mkey()) drop.innerHTML = `<div class="gs-msg"><div class="gh-spin"></div><b>Reading the Master…</b><span>Only the first time for this file (a few seconds).</span></div>`;
+      let X;
+      try { X = await index(); } catch(e){ if (my === tok){ drop.innerHTML = `<div class="gs-msg err"><b>Couldn't read the Master</b><span></span></div>`; $(".gs-msg span", drop).textContent = e.message; } return; }
+      if (my !== tok || !X) return;
+      const groups = find(X, q);
+      opts = [];
+      if (!groups.length){ drop.innerHTML = `<div class="gs-msg"><b>No match for “${esc(q)}”</b><span>Try a pole number (ENID), a circuit (SP74822), a project or a PM's name.</span></div>`; return; }
+      const TT = {pole: "Poles", circuit: "Circuits", project: "Projects", pm: "Project managers"};
+      let html = "";
+      groups.forEach(([t, list]) => {
+        html += `<div class="gs-grp">${TT[t]}</div>`;
+        list.forEach(it => {
+          let sub = "";
+          if (t === "pole"){ const e = X.poles.get(it.id)[0]; sub = [X.S.circuit[e.c], sfShort(X.S.sf[e.f]), e.p1.length ? "Plan1 " + fmtD(e.p1[e.p1.length - 1]) : "no Plan1"].filter(Boolean).join(" · "); }
+          else { const rows = X.A.filter(a => a[{circuit: "c", project: "p", pm: "m"}[t]] === it.i);
+            const nC = new Set(rows.map(a => a.c)).size, nF = new Set(rows.map(a => a.f)).size, P = bySt(rows);
+            sub = (t === "circuit" ? `${nF} source file${nF === 1 ? "" : "s"}` : `${nC} circuit${nC === 1 ? "" : "s"} · ${nF} source file${nF === 1 ? "" : "s"}`) + ` · poles ${fmt(P[0].poles)} done / ${fmt(P[1].poles)} planned / ${fmt(P[2].poles)} unplanned`; }
+          html += `<button class="gs-opt" data-i="${opts.length}"><i class="gs-ico ${t}"></i><span><b>${esc(it.label)}</b><small>${esc(sub)}</small></span></button>`;
+          opts.push(it);
+        });
+      });
+      drop.innerHTML = html;
+      sel = 0; paintSel();
+    }
+    let dT;
+    inp.addEventListener("input", () => { clearTimeout(dT); dT = setTimeout(suggest, 70); });
+    inp.addEventListener("focus", () => { if (inp.value.trim()) suggest(); if (FILES.master) index().catch(() => {}); });
+    inp.addEventListener("keydown", e => {
+      if (e.key === "ArrowDown"){ e.preventDefault(); if (opts.length){ sel = (sel + 1) % opts.length; paintSel(); } }
+      else if (e.key === "ArrowUp"){ e.preventDefault(); if (opts.length){ sel = (sel - 1 + opts.length) % opts.length; paintSel(); } }
+      else if (e.key === "Enter"){ e.preventDefault(); if (!drop.hidden && opts[sel]) pick(opts[sel]); }
+      else if (e.key === "Escape"){ e.stopPropagation(); if (!drop.hidden) close(); else if (inp.value){ inp.value = ""; suggest(); } else inp.blur(); }
+    });
+    drop.addEventListener("mousedown", e => e.preventDefault());       // keep the focus in the box while choosing
+    drop.addEventListener("click", e => { const b = e.target.closest(".gs-opt"); if (b) pick(opts[+b.dataset.i]); });
+    clr.onclick = () => { inp.value = ""; suggest(); inp.focus(); };
+    inp.addEventListener("blur", () => setTimeout(close, 120));
+    const slash = e => {
+      if (!root.isConnected){ document.removeEventListener("keydown", slash); return; }
+      if ((e.key === "/" || (e.key.toLowerCase() === "k" && (e.ctrlKey || e.metaKey))) && !/input|textarea|select/i.test((document.activeElement || {}).tagName || "")
+          && !root.querySelector(".gx-wrap")){ e.preventDefault(); inp.focus(); inp.select(); }
+    };
+    document.addEventListener("keydown", slash);
+    if (FILES.master) setTimeout(() => index().catch(() => {}), 4000);   // ready before the first search
+
+    /* ---------- results panel (over the map; the search bar stays on top) ---------- */
+    let panel = null, stack = [];
+    function pick(it){
+      close(); inp.blur();
+      const v = it.t === "pole" ? {t: "pole", id: it.id} : {t: it.t, i: it.i};
+      stack = [v]; show();
+      inp.value = it.label; clr.hidden = false; kbd.hidden = true;
+    }
+    function go(v){ stack.push(v); show(); }
+    function back(){ stack.pop(); stack.length ? show() : toMap(); }
+    let flashAfter = null;
+    function toMap(){
+      stack = [];
+      if (panel){ const p = panel; panel = null; root.classList.remove("gs-open"); p.classList.add("out"); setTimeout(() => p.remove(), 260); }
+      document.removeEventListener("keydown", escKey, true);
+      if (flashAfter){ const f = flashAfter; flashAfter = null; setTimeout(() => api.flash(f), 350); }
+    }
+    const escKey = e => {
+      if (e.key !== "Escape" || !panel || document.activeElement === inp || root.querySelector(".gx-amview")) return;
+      e.preventDefault();
+      const mx = root.querySelector(".gs-viewer.max");
+      if (mx){ mx.classList.remove("max"); const b = $(".gs-vmax", mx); if (b) b.textContent = "⤢ Bigger"; return; }
+      back();
+    };
+    function show(){
+      const v = stack[stack.length - 1];
+      if (!panel){
+        panel = h(`<section class="gs-panel" aria-label="Search results"><div class="gs-top"><button class="gs-back gh-btn" title="Back to the map (Esc)">← Back to map</button><nav class="gs-crumbs"></nav></div><div class="gs-body"></div></section>`);
+        grid.insertBefore(panel, bar);
+        root.classList.add("gs-open");
+        $(".gs-back", panel).onclick = toMap;
+        document.addEventListener("keydown", escKey, true);
+      }
+      const crumbs = $(".gs-crumbs", panel);
+      crumbs.innerHTML = stack.map((s, i) => `<button data-i="${i}" ${i === stack.length - 1 ? "disabled" : ""}>${esc(titleOf(s))}</button>`).join(`<span>›</span>`);
+      crumbs.querySelectorAll("button").forEach(b => b.onclick = () => { stack = stack.slice(0, +b.dataset.i + 1); show(); });
+      const body = $(".gs-body", panel);
+      body.scrollTop = 0;
+      body.innerHTML = `<div class="gs-msg"><div class="gh-spin"></div><b>Reading…</b></div>`;
+      index().then(X => {
+        if (!X || stack[stack.length - 1] !== v || !panel) return;
+        if (v.t === "pole") poleView(body, X, v);
+        else if (v.t === "circuit") circuitView(body, X, v.i);
+        else groupView(body, X, v.t, v.i);
+        body.querySelectorAll("[data-go]").forEach(b => b.onclick = e => { e.preventDefault(); const [t, i] = b.dataset.go.split(":"); go(t === "pole" ? {t, id: i} : {t, i: +i}); });
+      }).catch(e => { body.innerHTML = `<div class="gs-msg err"><b>Couldn't read the Master</b><span>${esc(e.message)}</span></div>`; });
+    }
+    const titleOf = s => !IDX ? "…" : s.t === "pole" ? "Pole " + s.id : s.t === "circuit" ? IDX.S.circuit[s.i] : s.t === "project" ? nice(IDX.S.project[s.i]) : IDX.S.pm[s.i];
+    const link = (t, i, label) => `<a href="#" class="gs-link" data-go="${t}:${esc(i)}">${esc(label)}</a>`;
+
+    /* the Done / Planned / Unplanned cards */
+    function stCards(t){
+      return `<div class="gs-stcards">${t.map((x, s) => `<div class="gs-stc ${ST_CLS[s]}"><div class="gs-sth"><i></i>${ST_LABEL[s]}<small>${x.n.toLocaleString("en-GB")} rows</small></div>
+        <div class="gs-big"><b>${fmt(x.poles)}</b><small>recover poles</small></div>
+        <div class="gs-mets">${MET.slice(1).map(([k, l]) => `<span><b>${fmt(x[k])}</b>${l}</span>`).join("")}</div>
+        ${s === 1 && x.p1min ? `<div class="gs-when">${esc(p1Range(x))}</div>` : s === 0 && x.dnmax ? `<div class="gs-when">Last done · ${esc(fmtD(x.dnmax))}</div>` : ""}</div>`).join("")}</div>`;
+    }
+    /* one source file: rows Done / Planned / Unplanned x poles, TX, Soule, Noja, ABSW */
+    function sfCard(X, f, rows, extra){
+      const t = bySt(rows);
+      const proj = [...new Set(rows.map(a => a.p))].map(i => X.S.project[i]).filter(Boolean).map(nice);
+      const pms = [...new Set(rows.map(a => a.m))].map(i => X.S.pm[i]).filter(Boolean);
+      return `<div class="gs-sf"><div class="gs-sfh"><b title="${esc(X.S.sf[f])}">${esc(sfShort(X.S.sf[f]))}</b>
+          <span>${[proj.join(", "), pms.length ? "PM " + pms.join(", ") : "", extra || ""].filter(Boolean).map(esc).join(" · ")}</span>
+          <em>${t[1].p1min ? esc(p1Range(t[1])) : ""}${t[1].p1min && t[0].dnmax ? " · " : ""}${t[0].dnmax ? `last done ${esc(fmtD(t[0].dnmax))}` : ""}</em></div>
+        <table class="gs-tab"><thead><tr><th></th>${MET.map(([, l]) => `<th>${l}</th>`).join("")}<th>Rows</th></tr></thead><tbody>
+        ${t.map((x, s) => `<tr class="${ST_CLS[s]}"><th><i></i>${ST_LABEL[s]}</th>${MET.map(([k]) => `<td class="${x[k] ? "" : "z"}">${fmt(x[k])}</td>`).join("")}<td class="n">${x.n.toLocaleString("en-GB")}</td></tr>`).join("")}
+        </tbody></table></div>`;
+    }
+    const groupBy = (rows, k) => { const m = new Map(); rows.forEach(a => { const l = m.get(a[k]); l ? l.push(a) : m.set(a[k], [a]); }); return m; };
+
+    function circuitView(body, X, ci){
+      const rows = X.A.filter(a => a.c === ci), t = bySt(rows);
+      const proj = groupBy(rows, "p");
+      const pms = [...new Set(rows.map(a => a.m))].filter(i => X.S.pm[i]);
+      const dists = [...new Set(rows.map(a => X.S.district[a.d]))].filter(Boolean).map(nice);
+      const poles = [];
+      X.poles.forEach((list, id) => list.forEach(e => { if (e.c === ci) poles.push(e); }));
+      poles.sort((a, b) => a.s - b.s || (a.p1[0] || "9").localeCompare(b.p1[0] || "9") || a.enid.localeCompare(b.enid, undefined, {numeric: true}));
+      body.innerHTML = `<div class="gs-head"><small class="gs-kind circuit">Circuit</small><h2>${esc(X.S.circuit[ci])}</h2>
+          <div class="gs-chips">${dists.map(d => `<span class="gs-chip">${esc(d)}</span>`).join("")}
+            ${[...proj.keys()].filter(i => X.S.project[i]).map(i => `<span class="gs-chip">Project ${link("project", i, nice(X.S.project[i]))}</span>`).join("")}
+            ${pms.map(i => `<span class="gs-chip">PM ${link("pm", i, X.S.pm[i])}</span>`).join("")}</div></div>
+        <h3 class="gs-h3">State of the circuit</h3>${stCards(t)}
+        <h3 class="gs-h3">By project &amp; source file <small>${groupBy(rows, "f").size} source file${groupBy(rows, "f").size === 1 ? "" : "s"}</small></h3>
+        ${[...proj].map(([pi, pr]) => `<div class="gs-proj"><div class="gs-projh">${X.S.project[pi] ? link("project", pi, nice(X.S.project[pi])) : "(no project)"}</div>
+          ${[...groupBy(pr, "f")].sort((a, b) => sumPoles(bySt(b[1])) - sumPoles(bySt(a[1]))).map(([f, fr]) => sfCard(X, f, fr)).join("")}</div>`).join("")}
+        <details class="gs-poles"><summary>Poles on this circuit <small>${poles.length.toLocaleString("en-GB")}</small></summary><div class="gs-plist">
+          ${poles.slice(0, 1500).map(e => `<a href="#" data-go="pole:${esc(e.enid)}" class="gs-pole ${ST_CLS[e.s]}" title="${esc(sfShort(X.S.sf[e.f]))}"><b>${esc(e.enid)}</b><small>${esc(e.p1.length ? fmtD(e.p1[e.p1.length - 1]) : ST_LABEL[e.s])}</small></a>`).join("")}
+          ${poles.length > 1500 ? `<p class="gs-note">First 1,500 shown – search a pole number for the others.</p>` : ""}</div></details>`;
+    }
+
+    /* project manager / project: circuits and source files with work, Done / Planned / Unplanned per circuit */
+    function groupView(body, X, kind, gi){
+      const key = kind === "pm" ? "m" : "p";
+      const rows = X.A.filter(a => a[key] === gi), t = bySt(rows);
+      const circs = [...groupBy(rows, "c")].map(([c, cr]) => ({c, cr, t: bySt(cr)}))
+        .sort((a, b) => (b.t[1].poles - a.t[1].poles) || (sumPoles(b.t) - sumPoles(a.t)) || String(X.S.circuit[a.c]).localeCompare(String(X.S.circuit[b.c]), undefined, {numeric: true}));
+      const nF = groupBy(rows, "f").size;
+      const other = kind === "pm" ? [...new Set(rows.map(a => a.p))].filter(i => X.S.project[i]).map(i => `<span class="gs-chip">Project ${link("project", i, nice(X.S.project[i]))}</span>`)
+                                  : [...new Set(rows.map(a => a.m))].filter(i => X.S.pm[i]).map(i => `<span class="gs-chip">PM ${link("pm", i, X.S.pm[i])}</span>`);
+      body.innerHTML = `<div class="gs-head"><small class="gs-kind ${kind}">${kind === "pm" ? "Project manager" : "Project"}</small><h2>${esc(kind === "pm" ? X.S.pm[gi] : nice(X.S.project[gi]))}</h2>
+          <div class="gs-chips"><span class="gs-chip">${circs.length} circuit${circs.length === 1 ? "" : "s"}</span><span class="gs-chip">${nF} source file${nF === 1 ? "" : "s"}</span>${other.join("")}</div></div>
+        ${stCards(t)}
+        <div class="gs-h3row"><h3 class="gs-h3">Circuits</h3><div class="gs-fil">${[["all", "All"], ["1", "With planned work"], ["2", "With unplanned work"], ["0", "Done only"]].map(([v, l], i) => `<label><input type="radio" name="gsf" value="${v}" ${i ? "" : "checked"}><span>${l}</span></label>`).join("")}</div>
+          <input class="gs-cfil" type="search" placeholder="Filter circuits…"></div>
+        <div class="gs-ctable"><div class="gs-crow gs-chd"><span>Circuit</span><span>Source files</span>${ST_LABEL.map((l, s) => `<span class="${ST_CLS[s]}">${l}<small>recover poles</small></span>`).join("")}<span></span></div>
+        ${circs.map((x, i) => `<details class="gs-circ" data-i="${i}" data-s="${[0, 1, 2].filter(s => x.t[s].n).join("")}" data-k="${esc(tight(X.S.circuit[x.c]))}">
+          <summary class="gs-crow"><span><b>${esc(X.S.circuit[x.c] || "(no circuit)")}</b></span><span>${groupBy(x.cr, "f").size}</span>
+          ${x.t.map((s, k) => `<span class="${ST_CLS[k]}${s.poles ? "" : " z"}"><b>${fmt(s.poles)}</b><small>${[s.tx && `TX ${fmt(s.tx)}`, s.soule && `Soule ${fmt(s.soule)}`, s.noja && `Noja ${fmt(s.noja)}`, s.absw && `ABSW ${fmt(s.absw)}`].filter(Boolean).join(" · ")}</small></span>`).join("")}
+          <span class="gs-open-c">${x.c >= 0 && X.S.circuit[x.c] ? link("circuit", x.c, "Open circuit →") : ""}</span></summary><div class="gs-circb"></div></details>`).join("")}</div>`;
+      const fill = d => { const b = $(".gs-circb", d); if (b.childElementCount) return; const x = circs[+d.dataset.i];
+        b.innerHTML = [...groupBy(x.cr, "f")].sort((a, c) => sumPoles(bySt(c[1])) - sumPoles(bySt(a[1]))).map(([f, fr]) => sfCard(X, f, fr)).join(""); };
+      body.querySelectorAll(".gs-circ").forEach((d, i) => { d.addEventListener("toggle", () => d.open && fill(d)); if (i < 3){ d.open = true; fill(d); } });
+      const apply = () => { const st = ($("input[name=gsf]:checked", body) || {}).value || "all", q = tight($(".gs-cfil", body).value);
+        body.querySelectorAll(".gs-circ").forEach(d => { d.hidden = (st !== "all" && (st === "0" ? d.dataset.s !== "0" : !d.dataset.s.includes(st))) || (q && !d.dataset.k.includes(q)); }); };
+      body.querySelectorAll("input[name=gsf]").forEach(x => x.onchange = apply);
+      $(".gs-cfil", body).oninput = apply;
+    }
+
+    /* ---------- a pole: work instructions + the works map of its Plan1 day ---------- */
+    const WI_MEM = new Map(), HIT_MEM = new Map();
+    function poleView(body, X, v){
+      const list = X.poles.get(v.id) || [];
+      if (!list.length){ body.innerHTML = `<div class="gs-msg err"><b>Pole ${esc(v.id)} isn't in the Master.</b></div>`; return; }
+      const days = [...new Set(list.flatMap(e => e.p1))].sort();
+      const today = todayYMD();
+      if (!v.day) v.day = days.find(d => d >= today) || days[days.length - 1] || "";
+      const e0 = list.find(e => e.p1.includes(v.day)) || list[0];
+      body.innerHTML = `<div class="gs-head"><small class="gs-kind pole">Pole · ENID</small><h2>${esc(v.id)}</h2>
+          <div class="gs-chips">${[...new Set(list.map(e => e.c))].map(c => `<span class="gs-chip">Circuit ${link("circuit", c, X.S.circuit[c])}</span>`).join("")}
+            ${[...new Set(list.map(e => e.p))].filter(p => X.S.project[p]).map(p => `<span class="gs-chip">Project ${link("project", p, nice(X.S.project[p]))}</span>`).join("")}
+            ${[...new Set(list.map(e => e.m))].filter(m => X.S.pm[m]).map(m => `<span class="gs-chip">PM ${link("pm", m, X.S.pm[m])}</span>`).join("")}
+            ${list.map(e => `<span class="gs-chip st ${ST_CLS[e.s]}">${ST_LABEL[e.s]}${e.dn.length ? " " + esc(fmtD(e.dn[e.dn.length - 1])) : ""}</span>`).filter((x, i, a) => a.indexOf(x) === i).join("")}</div>
+          <div class="gs-sub">${esc(cleanJobText(X.S.job[e0.job]))} · ${esc(sfShort(X.S.sf[e0.f]))}</div>
+          ${days.length ? `<div class="gs-days"><span>Plan1</span>${days.map(d => `<button class="${d === v.day ? "on" : ""}" data-day="${d}">${esc(fmtDW(d))}</button>`).join("")}</div>` : `<div class="gs-days"><span>No Plan1 date for this pole – no works map to open.</span></div>`}</div>
+        <div class="gs-pcols"><div class="gs-wi"><h3 class="gs-h3">Work instructions</h3><div class="gs-wib"><div class="gs-msg"><div class="gh-spin"></div><b>Reading the work instructions…</b></div></div></div>
+          <div class="gs-mapcol"><h3 class="gs-h3">Map of works${v.day ? ` <small>${esc(fmtDW(v.day))}</small>` : ""}</h3><div class="gs-mapb"></div></div></div>`;
+      body.querySelectorAll(".gs-days button").forEach(b => b.onclick = () => { v.day = b.dataset.day; show(); });
+      // work instructions (Python, the Work Instructions tool's rules)
+      const wib = $(".gs-wib", body), mk = mkey() + "|" + v.id;
+      const wiP = WI_MEM.get(mk) || PY.call("home_pole", {master_path: FILES.master.path, pole: v.id}, {needs: NEED_WI}).then(r => r.result);
+      WI_MEM.set(mk, wiP); wiP.catch(() => WI_MEM.delete(mk));
+      wiP.then(r => { if (wib.isConnected) wib.innerHTML = wiHtml(r, v.day); })
+         .catch(e => { if (wib.isConnected) wib.innerHTML = `<div class="gs-msg err"><b>Couldn't read the work instructions</b><span>${esc(e.message)}</span></div>`; });
+      if (v.day){ api.goDay(v.day); mapCol($(".gs-mapb", body), X, v, list); }
+    }
+    const cleanJobText = j => String(j || "").split(/\s+-\s+/).filter(x => x && !/^[mc]$/i.test(x)).join(" · ");
+    function wiHtml(r, day){
+      const blocks = r.blocks.slice().sort((a, b) => (a.date === day ? -1 : 0) - (b.date === day ? -1 : 0));
+      const ent = e => {
+        let main = `<span class="${e.structure === "red_text" ? "wi-red" : e.structure === "highlight_comment_red" && !e.comment ? "wi-hl" : ""}">${esc(e.md)}</span>`;
+        if (e.structure === "red_text"){ const p = [e.qty, e.comment].filter(Boolean).join(" "); if (p) main += ` (${esc(p)})`; }
+        else { if (e.comment) main += ` (<span class="${e.structure === "highlight_comment_red" ? "wi-hl" : e.structure === "bold_comment" ? "wi-b" : ""}">${esc(e.comment)}</span>)`; if (e.qty) main += ` <span class="wi-q">${esc(e.qty)}</span>`; }
+        return `<li>${main}</li>`;
+      };
+      const html = blocks.map(b => `<div class="gs-wiblk${b.date === day ? " on" : ""}"><div class="gs-wid">${b.date ? esc(fmtDW(b.date)) : "No Plan1 date"}${b.date === day ? `<em>this day</em>` : ""}</div>
+          <div class="gs-wisf">${esc(b.sf)}</div><div class="gs-wimeta">${esc([nice(r.district), nice(r.project), r.circuit, b.date ? b.date.split("-").reverse().join("-") : ""].filter(Boolean).join("   |   "))}</div>
+          <div class="gs-wip"><b>${esc(r.pole)} –</b><ul>${b.entries.map(ent).join("")}</ul></div></div>`).join("");
+      return (html || `<div class="gs-msg"><b>No MD Poling instructions for this pole</b><span>The Master rows below are everything recorded for it.</span></div>`)
+        + `<details class="gs-rows"><summary>All Master rows for this pole <small>${r.rows}</small></summary><table class="gs-tab gs-rtab"><thead><tr><th>Description</th><th>Qty</th><th>Comment</th><th>Plan1</th><th>Done</th></tr></thead><tbody>
+          ${r.items.map(i => `<tr class="${ST_CLS[i.status]}"><td>${esc(i.desc)}</td><td class="n">${esc(i.qty)}${i.type && !/^each$/i.test(i.type) ? ` <small>${esc(i.type)}</small>` : ""}</td><td>${esc(i.comment)}</td><td>${esc(fmtD(i.plan1))}</td><td>${esc(fmtD(i.done))}</td></tr>`).join("")}</tbody></table></details>`;
+    }
+    /* the outage of that day on the pole's circuit -> its outage folder -> the map that shows the pole */
+    async function mapCol(box, X, v, list){
+      const say = (html, cls) => { if (box.isConnected) box.innerHTML = `<div class="gs-msg${cls ? " " + cls : ""}">${html}</div>`; };
+      if (!FILES.outages){ say(`<b>Add the High level planning</b><span>It says which outage (and outage folder) works on this circuit on ${esc(fmtDW(v.day))}.</span>`); return; }
+      say(`<div class="gh-spin"></div><b>Finding the outage on ${esc(fmtDW(v.day))}…</b>`);
+      let outs;
+      try { outs = await api.outages(v.day); } catch(e){ say(`<b>Couldn't read the planning</b><span>${esc(e.message)}</span>`, "err"); return; }
+      if (!box.isConnected) return;
+      if (!outs){ say(`<b>The High level planning isn't readable</b><span>Open it on the map first (password?).</span>`, "err"); return; }
+      const cks = [...new Set(list.map(e => X.S.ckey[e.c]))].filter(Boolean), codes = cks.map(c => tight(c));
+      const hit = o => (o.d && o.d.mkeys || []).some(k => cks.includes(k.replace(/^c:/, ""))) || o.circuits.some(c => codes.some(x => x && (tight(c) === x || tight(c).includes(x) || x.includes(tight(c)) && tight(c).length >= 5)));
+      let mine = outs.filter(hit);
+      const pickOutage = () => {
+        box.innerHTML = `<div class="gs-msg"><b>No outage on ${esc(fmtDW(v.day))} names circuit ${esc(list.map(e => X.S.circuit[e.c]).filter((x, i, a) => a.indexOf(x) === i).join(" / "))}</b>
+          <span>${outs.length ? "Which outage is it?" : "The High level planning has no outage that day."}</span></div>
+          <div class="gs-olist">${outs.map((o, i) => `<button data-o="${i}"><b>${esc(o.title)}</b><small>${esc([o.ref, o.circuit, o.districtRaw].filter(Boolean).join(" · "))}</small></button>`).join("")}</div>`;
+        box.querySelectorAll("[data-o]").forEach(b => b.onclick = () => useOutages([outs[+b.dataset.o]]));
+      };
+      if (!mine.length){ pickOutage(); return; }
+      useOutages(mine);
+      async function useOutages(sel){
+        flashAfter = {day: v.day, ids: sel.map(o => o.ids[0])};
+        const head = `<div class="gs-out">${sel.map(o => `<div><b>${esc(o.title)}</b><small>${esc([o.ref, o.circuit, o.districtRaw].filter(Boolean).join(" · "))}</small></div>`).join("")}
+          <button class="gh-btn gs-showday" title="Back to the map on this day, with this outage's flag picked out">Show on the day map</button></div>`;
+        const folders = [...new Set(sel.flatMap(o => (o.d && o.d.folders) || []))];
+        const draw = (html, cls) => { if (!box.isConnected) return; box.innerHTML = head + `<div class="gs-msg${cls ? " " + cls : ""}">${html}</div>`; wire(); };
+        const wire = () => { const b = $(".gs-showday", box); if (b) b.onclick = toMap; };
+        if (!folders.length){ draw(`<b>No outage folder link (Outage #) for this outage in the High level planning</b>`); return; }
+        draw(`<div class="gh-spin"></div><b>Looking in the outage folder…</b>`);
+        let res;
+        const look = async ask => {
+          try { res = await AccessMaps.files(folders, ask); } catch(e){ if (e.name === "AbortError"){ return look(false); } draw(`<b>${esc(e.message)}</b>`, "err"); return; }
+          if (!res){
+            draw(`<b>Open the outage folders once</b><span>Choose the <b>“1 - Outages Programme”</b> folder the Outage # links point into. Files are read from your own network folder in this browser only – nothing is uploaded.</span><button class="gh-btn gs-ask">📂 Choose the folder</button>`);
+            $(".gs-ask", box).onclick = () => look(true);
+            return;
+          }
+          const pdfs = res.files.filter(f => /\.pdf$/i.test(f.h.name));
+          if (!res.files.length){
+            draw(`<b>${res.missing === res.total ? "The outage folder wasn't found under the chosen folder." : "No Workpack Zones or Access Maps in the outage folder."}</b>
+              <span>${esc(folders[0])}</span><button class="gh-btn ghost gs-ask">📂 Choose another folder</button>`);
+            $(".gs-ask", box).onclick = async () => { await AccessMaps.forget(); look(true); };
+            return;
+          }
+          const key = v.id + "|" + folders.join("|");
+          let hits = HIT_MEM.get(key);
+          if (!hits && pdfs.length){
+            draw(`<div class="gh-spin"></div><b>Looking for pole ${esc(v.id)} in ${pdfs.length} map${pdfs.length === 1 ? "" : "s"}…</b><span>The first time loads the PDF reader (a few seconds).</span>`);
+            let dir = null;
+            try {
+              const items = await Promise.all(pdfs.map(async (f, i) => ({rel: `m${i}.pdf`, file: await f.h.getFile()})));
+              dir = await PY.mount(items, {system: true});
+              const r = await PY.call("home_find_pole", {paths: items.map(it => dir + "/" + it.rel), pole: v.id}, {needs: NEED_WI});
+              hits = (r.result || []).map(x => ({f: pdfs[+x.path.match(/\/m(\d+)\.pdf$/)[1]], page: x.page}));
+              HIT_MEM.set(key, hits);
+            } catch(e){ hits = []; console.warn("Map search:", e); }
+            finally { if (dir) PY.unmount(dir); }
+          }
+          hits = hits || [];
+          if (!box.isConnected) return;
+          const first = hits[0] || null;
+          box.innerHTML = head + `${first ? `<p class="gs-found">📍 Pole <b>${esc(v.id)}</b> is on <b>${esc(first.f.rel.replace(/\.[^.]+$/, ""))}</b>, page ${first.page}</p>`
+              : `<p class="gs-found none">Pole ${esc(v.id)} wasn't found in the map text${pdfs.length ? "" : " (no PDF maps)"} – the maps of this outage are below.</p>`}
+            <div class="gs-maps">${res.files.map((f, i) => { const hh = hits.find(x => x.f === f); return `<button data-m="${i}" class="${hh ? "hit" : ""}${f === (first && first.f) ? " on" : ""}" title="${esc(f.rel)}">${hh ? "📍 " : ""}${esc(f.rel.replace(/\.[^.]+$/, ""))}${hh ? ` <small>p.${hh.page}</small>` : ""}</button>`; }).join("")}</div>
+            <div class="gs-viewer"></div>`;
+          wire();
+          const open = async (f, page) => {
+            box.querySelectorAll(".gs-maps button").forEach(b => b.classList.toggle("on", res.files[+b.dataset.m] === f));
+            const vw = $(".gs-viewer", box); if (!vw) return;
+            if (vw.__url) URL.revokeObjectURL(vw.__url);
+            const file = await f.h.getFile(), url = vw.__url = URL.createObjectURL(file);
+            const pdf = /\.pdf$/i.test(file.name);
+            vw.innerHTML = `<div class="gs-vbar"><b>${esc(f.rel)}</b>${page ? `<span>page ${page}</span>` : ""}<a class="gh-btn ghost" href="${url}${pdf && page ? "#page=" + page : ""}" target="_blank" rel="noopener">Open in a new tab</a><button class="gh-btn ghost gs-vmax">⤢ Bigger</button></div>
+              ${pdf ? `<iframe title="Map of works" src="${url}#page=${page || 1}&view=FitH"></iframe>` : `<img alt="Map of works" src="${url}">`}`;
+            $(".gs-vmax", vw).onclick = () => { vw.classList.toggle("max"); $(".gs-vmax", vw).textContent = vw.classList.contains("max") ? "⤡ Smaller" : "⤢ Bigger"; };
+          };
+          box.querySelectorAll(".gs-maps button").forEach(b => b.onclick = () => { const f = res.files[+b.dataset.m], hh = hits.find(x => x.f === f); open(f, hh ? hh.page : 0); });
+          open(first ? first.f : (pdfs[0] || res.files[0]), first ? first.page : 0);
+        };
+        look(false);
+      }
+    }
+  }
+  return {attach, index};
+})();
 
 /* ================= Full-screen map first, then "Gaeltec Tools" ================= */
 const Landing = (() => {
@@ -6030,7 +6711,18 @@ const AccessMaps = (() => {
     };
     draw(false);
   }
-  return {fill, prefetch, clear: clearMem};
+  /* every map (Workpack Zones + Access Maps) of some outage folders; null = the folder hasn't been allowed yet */
+  async function files(folders, ask){
+    folders = [...new Set((folders || []).filter(f => f && !/^(https?|mailto|ftp):/i.test(f)))];
+    const r = await root(ask);
+    if (!r) return null;
+    const res = await Promise.all(folders.map(f => scan(r, f).catch(() => ({missing: true, maps: {am: [], wz: []}}))));
+    const out = []; let missing = 0;
+    res.forEach(x => { if (x.missing){ missing++; return; } ["wz", "am"].forEach(k => x.maps[k].forEach(it => out.push(Object.assign({kind: k}, it)))); });
+    return {files: out, missing, total: folders.length};
+  }
+  async function forgetRoot(){ await dbSet(KEY, null); try { OUTAGES_ROOT = null; } catch(_){} clearMem(); }
+  return {fill, prefetch, clear: clearMem, files, forget: forgetRoot};
 })();
 
 function home(){
