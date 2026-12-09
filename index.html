@@ -873,6 +873,13 @@ details.ocard[open] summary{border-bottom:1px solid var(--line)}
 .mailbox .mrow input{flex:1}
 .mailbox .mbody{border:1px solid var(--line,#dde3ea);border-radius:8px;padding:14px 16px;min-height:220px;max-height:520px;overflow:auto;background:#fff;color:#000;font-family:Calibri,Arial,sans-serif;font-size:11pt;line-height:1.35}
 .mailbox .mbody:focus{outline:2px solid var(--accent,#0d7d78);outline-offset:-1px}
+.mailbox .matt{margin-top:10px;border:1px dashed var(--line,#cfd8e3);border-radius:10px;padding:8px 12px}
+.mailbox .matt-h{display:flex;align-items:center;gap:8px}.mailbox .matt-n{color:var(--muted,#64748b);font-size:12.5px;flex:1}
+.mailbox .matt-add{cursor:pointer}
+.mailbox .matt-l{display:flex;flex-direction:column;gap:2px;margin-top:6px;max-height:200px;overflow:auto}
+.mailbox .matt-i{display:flex;gap:8px;align-items:center;font-size:13px;cursor:pointer;padding:2px 0}
+.mailbox .matt-i .matt-f{font-weight:600}.mailbox .matt-i small{color:var(--muted,#64748b)}
+.mailbox .matt-msg{margin:6px 0 0;font-size:12.5px}
 
 .gtabs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0 6px}
 .gtab{display:flex;gap:12px;align-items:center;text-align:left;padding:12px 14px;border-radius:12px;border:1px solid var(--line,#dde3ea);background:var(--card,#fff);cursor:pointer;color:inherit;font:inherit;transition:border-color .15s,box-shadow .15s,background .15s}
@@ -1773,7 +1780,7 @@ img.gx-ticon{display:block;width:100%;height:100%;object-fit:contain;filter:drop
   <span class="hlogo" data-img="GaeltecImage"></span>
   <div class="brand">
     <h1>Gaeltec Tools</h1>
-    <p>SPEN Planning · OHLT UK — control files, master data and reports · <b>version 08-Dec-2026 (2)</b></p>
+    <p>SPEN Planning · OHLT UK — control files, master data and reports · <b>version 09-Dec-2026</b></p>
   </div>
   <div class="spacer"></div>
   <span class="hlogo" data-img="SPEN"></span>
@@ -2968,7 +2975,7 @@ function pyPill(){ return h(`<span class="pill pystat"><span class="dot ${PYSTAT
 function dashBar(key){
   const d = DASHES.find(x => x.key === key);
   const el = h(`<div class="dbar"><div class="nav"><button class="btn sm">${I.back} All tools</button><div class="dsw"></div><span class="spacer"></span></div>
-    <div class="dtitle"><div class="ico">${I[d.icon]}</div><div><h1></h1><p></p></div><span class="spacer"></span><span class="pill" title="Page version">v 08-Dec-2026 (2)</span></div></div>`);
+    <div class="dtitle"><div class="ico">${I[d.icon]}</div><div><h1></h1><p></p></div><span class="spacer"></span><span class="pill" title="Page version">v 09-Dec-2026</span></div></div>`);
   $("h1", el).textContent = d.title; $(".dtitle p", el).textContent = d.desc;
   $(".nav .btn", el).onclick = () => { location.hash = ""; };
   const sw = $(".dsw", el);
@@ -4385,6 +4392,8 @@ PY_SOURCES["bridge.py"] += "\n\n# ----------------------------------------------
 PY_SOURCES["dash_tracker.py"] += "\n\n# ---------------------------------------------------------------------------\n# 08-Dec-2026: the Overview source-file table also shows the main Outputs items\n# per source file, circuit and job (recover poles with 'A' / 'H' x2, erected\n# poles, transformers, Noja, Soule, ABSW, conductor installed / recovered), and\n# opens down to every job of a circuit. The \"most repeated comments\" cards\n# count each comment once per pole (not once per task row).\n# ---------------------------------------------------------------------------\nSF_ITEM_COLS = [\"Recover poles\", \"Erect poles\", \"TX\", \"Noja\", \"Soule\", \"ABSW\", \"Conductor installed (m)\", \"Conductor recovered (m)\"]\n\n\ndef _sf_item_frame(f):\n    \"\"\"One column per Outputs item, per Master row (same rules as the Outputs / Items tabs).\"\"\"\n    idx = f.index\n    zero = pd.Series(0.0, index=idx)\n    if \"_item_norm\" not in f.columns or \"_qsub_adj\" not in f.columns:\n        return pd.DataFrame({k: zero for k in SF_ITEM_COLS})\n    item = f[\"_item_norm\"].astype(object)\n    adj = pd.to_numeric(f[\"_qsub_adj\"], errors=\"coerce\").fillna(0).astype(float)\n    raw = pd.to_numeric(f[\"_qsub_raw\"], errors=\"coerce\").fillna(0).astype(float) if \"_qsub_raw\" in f.columns else adj\n    keys = lambda *maps: {normalize_item(k) for m in maps for k in m}\n    def q(ks, s=raw):\n        return s.where(item.isin(ks), 0.0)\n    sw = {lab: keys({n: n for n in names}) for lab, names in SWITCH_SUBTYPES.items()}\n    return pd.DataFrame({\n        \"Recover poles\": q(keys(CV7_recover), adj),\n        \"Erect poles\": q(keys(CV7_erect, CV7_erect_H, CV7_erect_lv), adj),\n        \"TX\": q(keys(transformer)),\n        \"Noja\": q(sw.get(\"Noja\", set())),\n        \"Soule\": q(sw.get(\"Soule\", set())),\n        \"ABSW\": q(sw.get(\"ABSW\", set())),\n        \"Conductor installed (m)\": q(keys(CV7_OHL_CONDUCTOR_instal, CV7_OHL_CONDUCTOR_LV_instal)) * 1000.0,\n        \"Conductor recovered (m)\": q(keys(CV7_OHL_CONDUCTOR_recover, CV7_OHL_CONDUCTOR_LV_recover)),\n    }, index=idx)\n\n\ndef sourcefile_pivot(f, circuit_col, job_col=\"job\", sf_col=\"sourcefile\", date_col=\"_date\"):\n    \"\"\"{\"items\": [labels], \"files\": [[sourcefile, rows, circuits, jobs, top job, top job rows, first, last, n dates,\n          [[circuit, rows, jobs, top job, top rows, first, last, n dates, [items],\n            [[job, rows, first, last, n dates, [items]], ...]], ...], [items]], ...]}\n    Dates of a circuit = the dates of its most repeated job (as before); of a file / job = all its rows.\"\"\"\n    if sf_col not in f.columns or circuit_col not in f.columns:\n        return {\"available\": False}\n    def txt(s, blank):\n        out = s.astype(\"string\").str.strip()\n        return out.mask(out.isna() | (out == \"\"), blank)\n    d = pd.to_datetime(f[date_col], errors=\"coerce\").dt.normalize() if date_col in f.columns else pd.Series(pd.NaT, index=f.index)\n    it = _sf_item_frame(f)\n    g = pd.DataFrame({\"sf\": txt(f[sf_col], \"(no source file)\").values,\n                      \"c\": txt(f[circuit_col], \"(no circuit)\").values,\n                      \"j\": txt(f[job_col], \"(no job)\").values if job_col in f.columns else \"(no job)\",\n                      \"d\": d.values})\n    for i, k in enumerate(SF_ITEM_COLS):\n        g[f\"i{i}\"] = it[k].values\n    icols = [f\"i{i}\" for i in range(len(SF_ITEM_COLS))]\n    if g.empty:\n        return {\"available\": True, \"items\": SF_ITEM_COLS, \"files\": []}\n    n = (g.groupby([\"sf\", \"c\", \"j\"], sort=False)\n         .agg(n=(\"j\", \"size\"), d0=(\"d\", \"min\"), d1=(\"d\", \"max\"), dn=(\"d\", \"nunique\"), **{k: (k, \"sum\") for k in icols}).reset_index())\n    circ = n.groupby([\"sf\", \"c\"], sort=False).agg(rows=(\"n\", \"sum\"), jobs=(\"j\", \"nunique\"), **{k: (k, \"sum\") for k in icols})\n    top_c = n.sort_values([\"n\", \"j\"], ascending=[False, True]).drop_duplicates([\"sf\", \"c\"]).set_index([\"sf\", \"c\"])\n    circ = circ.join(top_c[[\"j\", \"n\", \"d0\", \"d1\", \"dn\"]]).reset_index().sort_values([\"sf\", \"d0\", \"rows\"], ascending=[True, True, False])\n    fj = n.groupby([\"sf\", \"j\"], sort=False)[\"n\"].sum().reset_index()\n    top_f = fj.sort_values([\"n\", \"j\"], ascending=[False, True]).drop_duplicates(\"sf\").set_index(\"sf\")\n    jobs_per_file = fj.groupby(\"sf\").size()\n    fd = g.groupby(\"sf\").agg(d0=(\"d\", \"min\"), d1=(\"d\", \"max\"), dn=(\"d\", \"nunique\"), **{k: (k, \"sum\") for k in icols})\n    ds = lambda x: \"\" if pd.isna(x) else pd.Timestamp(x).strftime(\"%Y-%m-%d\")\n    nv = lambda r: [round(float(r[k]), 2) for k in icols]\n    jobs_of = {k: grp.sort_values([\"d0\", \"n\"], ascending=[True, False], na_position=\"last\")\n               for k, grp in n.groupby([\"sf\", \"c\"], sort=False)}\n    files = []\n    for sf, grp in circ.groupby(\"sf\", sort=True):\n        cl = []\n        for r in grp.to_dict(\"records\"):\n            jl = jobs_of.get((sf, r[\"c\"]))\n            cl.append([r[\"c\"], int(r[\"rows\"]), int(r[\"jobs\"]), r[\"j\"], int(r[\"n\"]), ds(r[\"d0\"]), ds(r[\"d1\"]), int(r[\"dn\"]), nv(r),\n                       [[x[\"j\"], int(x[\"n\"]), ds(x[\"d0\"]), ds(x[\"d1\"]), int(x[\"dn\"]), nv(x)] for x in jl.to_dict(\"records\")] if jl is not None else []])\n        files.append([sf, int(grp[\"rows\"].sum()), int(len(grp)), int(jobs_per_file.get(sf, 0)),\n                      top_f.at[sf, \"j\"], int(top_f.at[sf, \"n\"]),\n                      ds(fd.at[sf, \"d0\"]), ds(fd.at[sf, \"d1\"]), int(fd.at[sf, \"dn\"]), cl, nv(fd.loc[sf])])\n    return {\"available\": True, \"items\": SF_ITEM_COLS, \"files\": files}\n\n\ndef plan2_comments(frame, date_col, comment_col=\"comment\", job_col=\"job\", limit=500):\n    \"\"\"Most repeated comments, counted once per POLE: the same comment on five tasks\n    of one pole is one; rows with no pole count one each.\"\"\"\n    if comment_col not in frame.columns or (date_col is not None and date_col not in frame.columns):\n        return {\"available\": False}\n    if date_col is None:                      # Unplanned: no dates - every row counts\n        frame = frame.assign(_nodate=pd.Timestamp(\"2000-01-01\"))\n        date_col = \"_nodate\"\n    dated = frame[frame[date_col].notna()]\n    def pole_key(sub):\n        p = sub[\"_pole_norm\"].astype(object) if \"_pole_norm\" in sub.columns else pd.Series(\"\", index=sub.index, dtype=object)\n        p = p.fillna(\"\").astype(str).str.strip()\n        blank = p.str.lower().isin([\"\", \"nan\", \"none\", \"<na>\", \"0\"])\n        return p.where(~blank, \"row:\" + pd.Series(range(len(sub)), index=sub.index).astype(str))\n    all_poles = int(pole_key(dated).nunique()) if len(dated) else 0\n    txt = dated[comment_col].astype(str).str.strip()\n    keep = ~txt.str.lower().isin(_BLANK_COMMENTS)\n    sub, txt = dated[keep], txt[keep]\n    if sub.empty:\n        return {\"available\": True, \"by\": \"pole\", \"rows\": int(len(dated)), \"poles\": all_poles, \"with_comment\": 0,\n                \"with_comment_rows\": 0, \"distinct\": 0, \"top\": []}\n    txt = txt.str.replace(\"\u00a0\", \" \").str.replace(r\"\\s+\", \" \", regex=True)\n    g = pd.DataFrame({\"c\": txt.values, \"k\": txt.str.lower().str.strip(\" .\").values, \"d\": pd.to_datetime(sub[date_col]).values,\n                      \"j\": sub[job_col].astype(str).values if job_col in sub.columns else \"\",\n                      \"p\": pole_key(sub).values})\n    shown = g.groupby(\"k\")[\"c\"].agg(lambda x: x.value_counts().index[0])\n    agg = (g.groupby(\"k\").agg(n=(\"p\", \"nunique\"), t=(\"k\", \"size\"), jobs=(\"j\", \"nunique\"), first=(\"d\", \"min\"), last=(\"d\", \"max\"))\n           .sort_values([\"n\", \"t\", \"jobs\"], ascending=False))\n    agg.index = shown.reindex(agg.index).values\n    top = [[c, int(r[\"n\"]), int(r[\"jobs\"]), r[\"first\"].strftime(\"%Y-%m-%d\"), r[\"last\"].strftime(\"%Y-%m-%d\"), int(r[\"t\"])]\n           for c, r in agg.head(limit).iterrows()]\n    return {\"available\": True, \"by\": \"pole\", \"rows\": int(len(dated)), \"poles\": all_poles,\n            \"with_comment\": int(g[\"p\"].nunique()), \"with_comment_rows\": int(len(sub)),\n            \"distinct\": int(len(agg)), \"top\": top}\n";
 /* 08-Dec-2026: no-go comments (No time, Lack of men / resources, No access ...) kept out of the Work Instructions */
 PY_SOURCES["tool_work_instructions.py"] += "\n\n# ---------------------------------------------------------------------------\n# No-go comments (added 08-Dec-2026): office notes that say why a task was\n# NOT done - \"No Time\", \"Lack of Man\", \"Lack of resources\", \"No permit\",\n# \"No access\", \"Cancelled\", \"Postponed\", \"Bad weather\" ... - never go into the\n# Work Instructions (plain or template Word document) or the pole sheets.\n# A comment is cut into its parts (\"10x285 inter - No Time\" -> \"10x285 inter\")\n# and only a technical description (pole / cable / TX size) beside a no-go note\n# is kept; anything else in a no-go comment is an office note and goes too.\n# ---------------------------------------------------------------------------\nNOGO_COMMENT_RE = re.compile(\n    r\"\\bno\\s*(?:more\\s*)?(?:time|permits?|access|teams?|diggers?|resources?|lorr(?:y|ies)|outages?|power|men|man|manpower|\"\n    r\"staff|squads?|crews?|gangs?|labou?r|labou?rers|operatives?|linesmen|plant|equipment|materials?|matl?s?|stock|\"\n    r\"cover|availability|ac+es+|acces|wayleave|consent|landowner|tm|traffic\\s*management)\\b\"\n    r\"|\\black\\s*of\\b|\\blacking\\b|\\bshort\\s*(?:of|on)\\b|\\bshort\\s*staffed\\b|\\bshort\\s*handed\\b|\\bundermanned\\b|\\bunder\\s*staffed\\b\"\n    r\"|\\binsufficient\\b|\\bnot\\s*enough\\b|\\b(?:ran|run|running)\\s*out\\s*of\\b|\\bout\\s*of\\s*time\\b|\\bran\\s*late\\b\"\n    r\"|\\bcancel+(?:ed|led|lation)?\\b|\\bpostpon|\\bnot\\s*(?:done|completed?|started|carried\\s*out|possible|attended)\\b\"\n    r\"|\\bunable\\s*to\\b|\\bcould\\s*n[o']?t\\b|\\bcouldn\\b|\\bdid\\s*n[o']?t\\s*(?:get|have|start|finish|complete)\\b\"\n    r\"|\\bweather\\b|\\bhigh\\s*winds?\\b|\\bwaterlogged\\b|\\bflooded\\b\"\n    r\"|\\bresourc(?:e|es|ing)\\s*(?:issues?|problems?|shortage)\\b|\\btime\\s*(?:constraints?|issues?)\\b\"\n    r\"|\\bac+es+\\s*(?:issues?|problems?|denied|refused)\\b|\\bwayleaves?\\s*(?:issues?|problems?)\\b|\\bswitching\\s*(?:issues?|problems?)\\b|\\bno\\s*sap\\b|\\bstorm\\b|\\bfaults?\\b|\\bfaulty\\b|\\bno\\s*ne+d\\b|\\balready\\s*done\\b|\\bdone\\s*by\\s*spen\\b|\\bnot\\s*ready\\b|\\bdifficult\\s*ac+es+\\b|\\bno[t]?\\s*(?:needed|required)\\b|\\brefused\\b|\\bdenied\\b|\\bon\\s*hold\\b|\\bdelayed\\b\"\n    r\"|\\bcarried\\s*(?:over|forward)\\b|\\bre-?plan(?:ned)?\\b|\\bre-?book(?:ed)?\\b|\\breschedul|\\bstill\\s*to\\s*(?:be\\s*)?do(?:ne)?\\b\",\n    re.IGNORECASE)\n_NOGO_SPLIT_RE = re.compile(r\"\\s+[-\u2013\u2014]+\\s*|\\s*[-\u2013\u2014]+\\s+|\\s*[,;|]\\s*|\\s+/\\s+|\\s*\\.\\s+|\\s*\\(\\s*|\\s*\\)\\s*\")\n\n\ndef is_nogo_comment(text):\n    return bool(NOGO_COMMENT_RE.search(str(text or \"\")))\n\n\ndef strip_nogo(text):\n    \"\"\"The comment without its no-go parts ('' when nothing else is left).\"\"\"\n    text = str(text or \"\").strip()\n    if not text or not NOGO_COMMENT_RE.search(text):\n        return text\n    # only a technical description next to the note survives (\"10x285 inter - No Time\")\n    parts = [p.strip(\" .-*\") for p in _NOGO_SPLIT_RE.split(text)]\n    keep = [p for p in parts if p and not NOGO_COMMENT_RE.search(p) and _is_tech_comment(p)]\n    return \" - \".join(keep)\n\n\n_work_comment_before_nogo = _work_comment\n\n\ndef _work_comment(text):\n    \"\"\"The part of a comment that belongs in the Work Instructions ('' = none),\n    with every no-go note taken out first.\"\"\"\n    return _work_comment_before_nogo(strip_nogo(text))\n";
+/* 09-Dec-2026: Project Tracker from Excel in Build Master; generator email folders for the PDFs */
+PY_SOURCES["bridge.py"] += "\nimport re\n\n# ---------------------------------------------------------------------------\n# 09-Dec-2026\n#  * Build Master: the Project Tracker can be dropped as the Excel workbook\n#    (.xlsx / .xlsm / .xls) - it is read here into the same table as\n#    Project Tracker.parquet (shire, project, segmentcode, job name, pid, po ...)\n#  * Generator email: the outage folder (Outage # link in the High-level\n#    planning) of every generator in the email, so the page can attach the\n#    PDFs of its \"Generators\" / \"Generator\" folder\n# ---------------------------------------------------------------------------\n_PT_ALIASES = {\n    \"shire\": (\"shire\", \"district\"),\n    \"project\": (\"project\", \"project name\"),\n    \"segmentcode\": (\"segmentcode\", \"segment code\", \"circuit\", \"segment_code\"),\n    \"job name\": (\"job name\", \"jobname\", \"job\", \"segment name\", \"segment\"),\n    \"pid\": (\"pid\", \"pid_ohl_nr\", \"pid ohl nr\", \"pid no\", \"pid number\"),\n    \"po\": (\"po\", \"po number\", \"po no\", \"purchase order\", \"po_number\"),\n}\n\n\ndef _pt_norm(v):\n    return re.sub(r\"\\s+\", \" \", str(v if v is not None else \"\").replace(\"_\", \" \").replace(\"\\n\", \" \")).strip().lower()\n\n\ndef read_project_tracker_excel(path, password=\"\", log=print):\n    \"\"\"Project Tracker workbook -> DataFrame with the Project Tracker.parquet columns.\n    Every sheet whose header row (first 40 rows) has Shire, Project, SegmentCode,\n    Job Name, PID and PO is read; the sheets are stacked.\"\"\"\n    import io as _io\n    import pandas as pd\n    from openpyxl import load_workbook\n    raw = open(path, \"rb\").read()\n    if path.lower().endswith(\".xls\") and raw[:4] != b\"PK\\x03\\x04\":\n        try:\n            book = pd.read_excel(path, sheet_name=None, header=None, dtype=object)\n        except Exception as e:\n            raise UserError(f\"Couldn't read the Project Tracker {os.path.basename(path)} ({e}) - save it as .xlsx and drop it again.\")\n        sheets = {n: d.values.tolist() for n, d in book.items()}\n    else:\n        if raw[:4] != b\"PK\\x03\\x04\":\n            if not password:\n                raise UserError(f\"The Project Tracker ({os.path.basename(path)}) is password protected - type the password and run again.\")\n            import tool_generator_sync as G\n            try:\n                raw, _ = G.decrypt_if_needed(raw, password)\n            except RuntimeError as e:\n                raise UserError(f\"Project Tracker: {e}\")\n        wb = load_workbook(_io.BytesIO(raw), read_only=True, data_only=True)\n        sheets = {}\n        for ws in wb.worksheets:\n            sheets[ws.title] = [list(r) for r in ws.iter_rows(values_only=True)]\n        wb.close()\n    want = {k: {_pt_norm(a) for a in al} for k, al in _PT_ALIASES.items()}\n    frames = []\n    for name, rows in sheets.items():\n        for hi, hdr in enumerate(rows[:40]):\n            norm = [_pt_norm(v) for v in hdr]\n            pos = {}\n            for k, al in want.items():\n                # the exact name first, then the aliases\n                if k in norm:\n                    pos[k] = norm.index(k)\n                else:\n                    j = next((i for i, v in enumerate(norm) if v in al and i not in pos.values()), None)\n                    if j is not None:\n                        pos[k] = j\n            if len(pos) == len(want):\n                break\n        else:\n            continue\n        body = rows[hi + 1:]\n        if not body:\n            continue\n        cols, used = [], set()\n        for i, v in enumerate(norm):\n            key = next((k for k, j in pos.items() if j == i), v or f\"column_{i + 1}\")\n            while key in used:\n                key += \"_\"\n            used.add(key)\n            cols.append(key)\n        width = len(cols)\n        df = pd.DataFrame([list(r[:width]) + [None] * (width - len(r[:width])) for r in body], columns=cols)\n        df = df[df[list(_PT_ALIASES)].notna().any(axis=1)]\n        if len(df):\n            log(f\"Project Tracker: sheet '{name}' - {len(df):,} rows (headers on row {hi + 1})\")\n            frames.append(df)\n    if not frames:\n        raise UserError(f\"No sheet of {os.path.basename(path)} has the Project Tracker headers \"\n                        f\"(Shire, Project, SegmentCode, Job Name, PID, PO) - is it the Project Tracker?\")\n    out = pd.concat(frames, ignore_index=True, sort=False)\n    # same text columns as the parquet (keeps Build Master's matching unchanged)\n    for c in out.columns:\n        if out[c].dtype == object:\n            out[c] = out[c].map(lambda v: None if v is None or (isinstance(v, float) and v != v) else\n                                (str(int(v)) if isinstance(v, float) and v.is_integer() else str(v)))\n    return out\n\n\ndef _tracker_parquet(path, password=\"\", log=print):\n    \"\"\"The Project Tracker as a parquet path: an Excel workbook is read first.\"\"\"\n    if not path or not re.search(r\"\\.(xlsx|xlsm|xls)$\", str(path), re.I):\n        return path\n    _need(path, \"Project Tracker\")\n    df = read_project_tracker_excel(path, password=password, log=log)\n    out = os.path.join(\"/tmp\", \"Project Tracker (from Excel).parquet\")\n    df.to_parquet(out, index=False)\n    log(f\"Project Tracker read from Excel: {os.path.basename(path)} - {len(df):,} rows\")\n    return out\n\n\n_master_before_xl = master\n_build_master_direct_before_xl = build_master_direct\n\n\ndef master(aggregated, tracker, misc, output_name=\"\", include_man_day=True, password=\"\", log=print):\n    return _master_before_xl(aggregated, _tracker_parquet(tracker, password, log), misc, output_name=output_name,\n                             include_man_day=include_man_day, log=log)\n\n\ndef build_master_direct(files, tracker, misc, output_name=\"\", include_man_day=True, keep_aggregated=False, password=\"\", log=print):\n    return _build_master_direct_before_xl(files, _tracker_parquet(tracker, password, log), misc, output_name=output_name,\n                                          include_man_day=include_man_day, keep_aggregated=keep_aggregated, log=log)\n\n\ndef _gs_key(v):\n    return re.sub(r\"[^a-z0-9]\", \"\", str(v if v is not None else \"\").lower())\n\n\ndef _gs_programme(outage_path=\"\", password=\"\"):\n    \"\"\"High-level planning rows with their Outage # folder link (cached).\"\"\"\n    import tool_outage_calendar as C\n    import tool_generator_sync as G\n    plain, stamp = _GS.get(\"plan_plain\"), None\n    if plain:\n        stamp = (\"gs\", _GS.get(\"plan_stamp\"))\n    elif outage_path and os.path.exists(outage_path):\n        stamp = (\"hlp\", outage_path, os.path.getmtime(outage_path))\n        if _GS.get(\"prog_stamp\") != stamp:\n            raw = open(outage_path, \"rb\").read()\n            if raw[:4] != b\"PK\\x03\\x04\" and not password:\n                return None\n            plain, _ = G.decrypt_if_needed(raw, password or _GS.get(\"password\", \"\"))\n    else:\n        return None\n    if _GS.get(\"prog_stamp\") != stamp:\n        _GS[\"prog\"] = C.read_programme(plain)\n        _GS[\"prog_stamp\"] = stamp\n    return _GS[\"prog\"]\n\n\n_gs_email_before_pdf = gs_email\n\n\ndef gs_email(ids=None, outage_path=\"\", password=\"\", log=print):\n    m = _gs_email_before_pdf(ids=ids, log=log)\n    rows = [_GS.get(\"email_cands\", {}).get(i) for i in ids or []]\n    rows = [r for r in rows if r]\n    folders, unmatched = [], []\n    try:\n        prog = _gs_programme(outage_path, password)\n    except Exception as e:\n        prog, m[\"folders_error\"] = None, str(e)\n    if prog is None:\n        m[\"folders\"], m[\"folders_note\"] = [], \"no-planning\"\n        return m\n    by_date = {}\n    for p in prog:\n        by_date.setdefault(p.get(\"Outage Date\"), []).append(p)\n    for r in rows:\n        cands = by_date.get(r.get(\"_date\"), [])\n        ko, kc = _gs_key(r.get(\"outage\")), _gs_key(r.get(\"circuit\"))\n        hit = ([p for p in cands if ko and _gs_key(p.get(\"Outage #\")) == ko]\n               or [p for p in cands if kc and _gs_key(p.get(\"Circuit\")) == kc])\n        links = [p.get(\"_outage_link\") for p in hit if p.get(\"_outage_link\")]\n        label = \" \u00b7 \".join(x for x in (str(r.get(\"outage\") or \"\").strip(), str(r.get(\"circuit\") or \"\").strip()) if x)\n        if links:\n            for lk in links:\n                if lk not in [f[\"folder\"] for f in folders]:\n                    folders.append({\"folder\": lk, \"label\": label, \"date\": r[\"_date\"].strftime(\"%d/%m/%Y\")})\n        else:\n            unmatched.append(label or f\"row {r.get('_row')}\")\n    m[\"folders\"], m[\"folders_unmatched\"] = folders, unmatched\n    return m\n";
 
 function homeMapEl(opts = {}){
   const NS = "http://www.w3.org/2000/svg";
@@ -6681,18 +6690,25 @@ pageTP = function(t){
   const pmVal = $(".gx-pmval", bS), pmPrev = $(".gx-pmprev", bS);
   let tpPM = "", info = null, infoKey = "";
   const pmSel = h(`<select class="gx-pmsel"><option value="">Drop the Master to list its Project Managers…</option></select>`);
-  const pmNew = h(`<input type="text" class="gx-pmnew" placeholder="Type the Project Manager's name">`);
+  const pmNew = h(`<input type="text" class="gx-pmnew" list="gx-pmlist" autocomplete="off" spellcheck="false" placeholder="Type the Project Manager's name">`);
+  const pmList = h(`<datalist id="gx-pmlist"></datalist>`);
   const pmMode = () => (bS.querySelector("input[name=gxpm]:checked") || {}).value || "tp";
   const pmValue = () => pmMode() === "master" ? pmSel.value : pmMode() === "new" ? pmNew.value.trim() : "";
+  let pmShown = null;
   const drawPM = () => {
-    pmVal.textContent = "";
-    if (pmMode() === "master") pmVal.append(pmSel);
-    if (pmMode() === "new") pmVal.append(pmNew);
+    // the box is only rebuilt when the choice (D21 / Master / New name) changes – typing keeps the cursor in the box
+    if (pmShown !== pmMode()){
+      pmShown = pmMode();
+      pmVal.textContent = "";
+      if (pmShown === "master") pmVal.append(pmSel);
+      if (pmShown === "new"){ pmVal.append(pmNew, pmList); pmNew.focus(); }
+    }
     const v = pmValue() || tpPM || "";
     pmPrev.innerHTML = v ? `Job names start with: <b>M - ${esc(v)} - …</b>` : (pmMode() === "tp" ? "Run “Check” to read D21 from the Target Price." : "");
   };
   bS.querySelectorAll("input[name=gxpm]").forEach(x => x.onchange = drawPM);
   pmSel.onchange = drawPM; pmNew.oninput = drawPM;
+  pmNew.addEventListener("keydown", e => e.stopPropagation());   // no page shortcut steals a letter
   drawPM();
 
   /* ---- Control Files of the Master to check ---- */
@@ -6715,6 +6731,7 @@ pageTP = function(t){
   }
   function fillPMs(){
     pmSel.innerHTML = `<option value="">Choose a Project Manager…</option>` + info.pms.map(p => `<option value="${esc(p.name)}">${esc(p.name)}</option>`).join("");
+    pmList.innerHTML = info.pms.map(p => `<option value="${esc(p.name)}"></option>`).join("");   // suggestions while typing a new name
     drawPM();
   }
   function drawSources(){
@@ -7051,7 +7068,41 @@ const AccessMaps = (() => {
     return {files: out, missing, total: folders.length};
   }
   async function forgetRoot(){ await dbSet(KEY, null); try { OUTAGES_ROOT = null; } catch(_){} clearMem(); }
-  return {fill, prefetch, clear: clearMem, files, forget: forgetRoot};
+    /* 09-Dec-2026: PDFs in the "Generators" / "Generator" folder of some outage folders (for the provider email);
+     null = the outages folder hasn't been allowed yet */
+  async function genPdfs(folders, ask){
+    folders = [...new Set((folders || []).filter(f => f && !/^(https?|mailto|ftp):/i.test(f)))];
+    const r = await root(ask);
+    if (!r) return null;
+    const GEN = /^\s*generators?\b/i, out = [], missing = [], none = [];
+    await pool(folders, async f => {
+      const d = await resolve(r, f).catch(() => null);
+      if (!d){ missing.push(f); return; }
+      let level = [[d, ""]], dirs = [];
+      for (let depth = 0; depth <= 2 && level.length && !dirs.length; depth++){
+        const lists = await pool(level, ([x]) => lsRaw(x)), next = [];
+        lists.forEach((kids, i) => (kids || []).forEach(c => { if (c.kind !== "directory" || _skipName(c.name)) return;
+          const rel = level[i][1] + c.name;
+          if (GEN.test(c.name)) dirs.push([c, rel + "/"]); else if (depth < 2) next.push([c, rel + "/"]); }));
+        level = next;
+      }
+      if (!dirs.length){ none.push(f); return; }
+      for (const [gd, base] of dirs){
+        let lv = [[gd, base]];
+        for (let depth = 0; depth <= 2 && lv.length; depth++){
+          const lists = await pool(lv, ([x]) => lsRaw(x)), next = [];
+          lists.forEach((kids, i) => (kids || []).forEach(c => { if (_skipName(c.name)) return;
+            const rel = lv[i][1] + c.name;
+            if (c.kind === "file"){ if (/\.pdf$/i.test(c.name)) out.push({h: c, rel, name: c.name, folder: f}); }
+            else if (depth < 2) next.push([c, rel + "/"]); }));
+          lv = next;
+        }
+      }
+    });
+    out.sort((a, b) => _lc(a.rel) < _lc(b.rel) ? -1 : 1);
+    return {files: out, missing, none, total: folders.length};
+  }
+  return {fill, prefetch, clear: clearMem, files, genPdfs, forget: forgetRoot};
 })();
 
 function home(){
@@ -7208,9 +7259,12 @@ function pageBuild(t){
   b1.append(files);
   const b2 = box(2, "Drop the Project Tracker and the miscelaneous file", "PID / PO, MD Poling and Man_day come from these.");
   const pq = [["Parquet", ".parquet"]];
-  const trk = dropField({label: "Project Tracker.parquet", kind: "file", types: pq});
+  const trk = dropField({label: "Project Tracker (.xlsx or .parquet)", kind: "file", types: [["Project Tracker", ".xlsx,.xlsm,.xls,.parquet"]]});
   const misc = dropField({label: "miscelaneous.parquet", kind: "file", types: pq});
   const r = h(`<div class="row"></div>`); r.append(trk, misc); b2.append(r);
+  const trkPw = h(`<div class="row" style="margin-top:10px;align-items:flex-end"><div class="field"><label>Project Tracker password (only if the Excel file is protected)</label><input type="password" autocomplete="off" style="width:240px"></div></div>`);
+  const trkPass = () => $("input", trkPw).value;
+  b2.append(trkPw);
   const md = h(`<label style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox" checked> Also add <b>Man_day</b> (from the miscelaneous file's “man_day” column)</label>`);
   b2.append(md);
   const b3 = box(3, "Output", "Master_DD-MM-YYYY .parquet + .xlsx.");
@@ -7224,7 +7278,8 @@ function pageBuild(t){
     if (!files.get().length) { run.fail("Drop at least one Control File."); return; }
     if (!trk.get() || !misc.get()) { run.fail("Drop the Project Tracker and the miscelaneous file."); return; }
     run.run("build_master_direct", {files: files.get(), tracker: trk.get(), misc: misc.get(), output_name: nm.get(),
-      include_man_day: $("input", md).checked, keep_aggregated: $("input", keep).checked}, {needs: NEED_PARQUET, busy: "Aggregating Control Files, then building the Master…"})
+      include_man_day: $("input", md).checked, keep_aggregated: $("input", keep).checked, password: trkPass()},
+      {needs: trkPass() ? NEED_PARQUET.concat(NEED_GS_CRYPT) : NEED_PARQUET, busy: "Aggregating Control Files, then building the Master…"})
       .then(r => offerAsMaster(run, r));
   };
   const alt = h(`<p class="hint" style="margin:6px 0 0">Need just one of the steps? <a href="#aggregate">Aggregate Control Files only</a> · <a href="#master">Build Master from an existing CF_aggregated.parquet</a></p>`);
@@ -7236,9 +7291,12 @@ function pageMaster(t){
   const b1 = box(1, "Drop the three input files");
   const pq = [["Parquet", ".parquet"]];
   const agg = dropField({label: "CF_aggregated.parquet", kind: "file", types: pq});
-  const trk = dropField({label: "Project Tracker.parquet", kind: "file", types: pq});
+  const trk = dropField({label: "Project Tracker (.xlsx or .parquet)", kind: "file", types: [["Project Tracker", ".xlsx,.xlsm,.xls,.parquet"]]});
   const misc = dropField({label: "miscelaneous.parquet", kind: "file", types: pq});
   const r = h(`<div class="row"></div>`); r.append(agg, trk, misc); b1.append(r);
+  const trkPw = h(`<div class="row" style="margin-top:10px;align-items:flex-end"><div class="field"><label>Project Tracker password (only if the Excel file is protected)</label><input type="password" autocomplete="off" style="width:240px"></div></div>`);
+  const trkPass = () => $("input", trkPw).value;
+  b1.append(trkPw);
   const md = h(`<label style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox" checked> Also add <b>Man_day</b> (from the miscelaneous file's “man_day” column)</label>`);
   b1.append(md);
   const b2 = box(2, "Output name", "An .xlsx copy is downloaded too.");
@@ -7248,7 +7306,8 @@ function pageMaster(t){
   b3.append(run);
   run.button.onclick = () => {
     if (!agg.get() || !trk.get() || !misc.get()) { run.fail("Drop all three input files."); return; }
-    run.run("master", {aggregated: agg.get(), tracker: trk.get(), misc: misc.get(), output_name: nm.get(), include_man_day: $("input", md).checked}, {needs: NEED_PARQUET, busy: "Building master…"})
+    run.run("master", {aggregated: agg.get(), tracker: trk.get(), misc: misc.get(), output_name: nm.get(), include_man_day: $("input", md).checked, password: trkPass()},
+      {needs: trkPass() ? NEED_PARQUET.concat(NEED_GS_CRYPT) : NEED_PARQUET, busy: "Building master…"})
       .then(r => offerAsMaster(run, r));
   };
   app.append(b1, b2, b3);
@@ -8465,20 +8524,68 @@ function pageGen(t){
   $(".btn", eGo).onclick = async () => {
     const st = $(".status", eGo); eOut.innerHTML = "";
     try {
-      const m = (await PY.call("gs_email", {ids: eIds()})).result, pref = mailPrefs();
+      const m = (await PY.call("gs_email", {ids: eIds(), outage_path: pln.get() ? "" : (FILES.outages ? FILES.outages.path : ""),
+                                             password: pwIn.value || (typeof CALX !== "undefined" && CALX.password) || ""},
+                               {needs: (pwIn.value || (typeof CALX !== "undefined" && CALX.password)) ? NEED_GS_CRYPT : []})).result, pref = mailPrefs();
       const ed = h(`<div class="mailbox">
           <div class="mrow"><label>To</label><input type="text" class="mto" placeholder="provider email(s) – remembered"></div>
           <div class="mrow"><label>Cc</label><input type="text" class="mcc" placeholder="optional – remembered"></div>
           <div class="mrow"><label>Subject</label><input type="text" class="msub"></div>
           <div class="mbody" contenteditable="true" spellcheck="true"></div>
+          <div class="matt"><div class="matt-h"><b>📎 Attachments</b><span class="matt-n"></span>
+            <label class="btn sm matt-add">＋ Add PDF…<input type="file" accept=".pdf,application/pdf" multiple hidden></label></div>
+            <div class="matt-l"></div><p class="matt-msg hint"></p></div>
           <div class="row" style="margin-top:10px;align-items:center">
             <button class="btn primary mcopy">${I.file} Copy email</button>
             <button class="btn mol">${I.ext} Open in Outlook</button>
             <button class="btn mmt">${I.ext} Open in mail app (plain text)</button>
             <span class="status"></span></div>
-          <p class="hint" style="margin:8px 0 0">You can edit the text above first. <b>Copy email</b> → paste into a new Outlook email (bullets kept). <b>Open in Outlook</b> downloads a draft (.eml) – open it and it opens as a new Outlook email. Attach the request file in Outlook before sending.</p></div>`);
+          <p class="hint" style="margin:8px 0 0">You can edit the text above first. <b>Copy email</b> → paste into a new Outlook email (bullets kept). <b>Open in Outlook</b> downloads a draft (.eml) with the ticked PDFs attached – open it and it opens as a new Outlook email. (Copy email and the mail app can't carry attachments.)</p></div>`);
       const to = $(".mto", ed), cc = $(".mcc", ed), sub = $(".msub", ed), body = $(".mbody", ed), ms = $(".status", ed);
       to.value = pref.to || ""; cc.value = pref.cc || ""; sub.value = m.subject; body.innerHTML = m.html;
+      /* attachments: the PDFs of the Generators / Generator folder of each outage (Outage # link in the High level planning) */
+      const att = [], attL = $(".matt-l", ed), attMsg = $(".matt-msg", ed), attN = $(".matt-n", ed);
+      const kb = n => n > 1048576 ? (n / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(n / 1024)) + " KB";
+      const drawAtt = () => {
+        attL.textContent = "";
+        att.forEach(a => {
+          const row = h(`<label class="matt-i"><input type="checkbox"><span class="matt-f"></span><small></small></label>`);
+          const cb = $("input", row); cb.checked = a.on; cb.onchange = () => { a.on = cb.checked; count(); };
+          $(".matt-f", row).textContent = a.name; $("small", row).textContent = [a.where, a.size ? kb(a.size) : ""].filter(Boolean).join(" · ");
+          row.title = a.rel || a.name; attL.append(row);
+        });
+        count();
+      };
+      const count = () => { const n = att.filter(a => a.on).length; attN.textContent = att.length ? ` ${n} of ${att.length} ticked` : " none"; };
+      const addFiles = (list, where) => { list.forEach(x => { if (att.some(a => a.key === x.key)) return; att.push(Object.assign({on: true, where}, x)); }); drawAtt(); };
+      $(".matt-add input", ed).onchange = e => { addFiles([...e.target.files].map(f => ({key: "u:" + f.name + f.size, name: f.name, size: f.size, file: f})), "added by you"); e.target.value = ""; };
+      const folders = m.folders || [];
+      const labelOf = f => { const x = folders.find(y => y.folder === f); return x ? `${x.label || "outage"} · ${x.date}` : ""; };
+      async function findPdfs(ask){
+        attMsg.textContent = "Looking in the outage folders…";
+        try {
+          const r = await AccessMaps.genPdfs(folders.map(f => f.folder), ask);
+          if (!r){
+            attMsg.innerHTML = `The generator PDFs are in the outage folders – allow the Outages Programme folder once to attach them. <button class="btn sm matt-allow">📂 Find the Generators PDFs</button>`;
+            $(".matt-allow", attMsg).onclick = () => findPdfs(true); return;
+          }
+          const got = await Promise.all(r.files.map(async x => { let size = 0; try { size = (await x.h.getFile()).size; } catch(e){} return {key: "g:" + x.folder + "/" + x.rel, name: x.name, rel: x.rel, h: x.h, size, folder: x.folder}; }));
+          got.forEach(g => { g.where = labelOf(g.folder); });
+          addFiles(got, "");
+          const notes = [];
+          if (!r.files.length) notes.push("No PDFs found in a Generators / Generator folder of these outages.");
+          else notes.push(`${r.files.length} PDF(s) from the Generators folder of ${r.total - r.missing.length - r.none.length} outage(s).`);
+          if (r.none.length) notes.push(`No Generators folder in: ${r.none.map(labelOf).join(", ")}.`);
+          if (r.missing.length) notes.push(`Outage folder not found under the chosen folder: ${r.missing.map(labelOf).join(", ")}.`);
+          if ((m.folders_unmatched || []).length) notes.push(`Not in the High level planning (no folder link): ${m.folders_unmatched.join(", ")}.`);
+          attMsg.textContent = notes.join(" ");
+        } catch(e){ attMsg.textContent = e.message; }
+      }
+      if (m.folders_note === "no-planning") attMsg.textContent = "Drop the High level planning in step 1 (or anywhere on the page) to attach the PDFs from each outage's Generators folder – or add them with ＋ Add PDF.";
+      else if (m.folders_error) attMsg.textContent = "Couldn't read the High level planning for the outage folders: " + m.folders_error;
+      else if (!folders.length) attMsg.textContent = "These generators have no outage folder link (Outage #) in the High level planning – add the PDFs with ＋ Add PDF." + ((m.folders_unmatched || []).length ? ` Not found: ${m.folders_unmatched.join(", ")}.` : "");
+      else findPdfs(false);
+      drawAtt();
       const keep = () => { try { localStorage.setItem(MAIL_KEY, JSON.stringify({to: to.value, cc: cc.value})); } catch(e){} };
       to.oninput = keep; cc.oninput = keep;
       const ok = t => { ms.className = "status ok"; ms.textContent = t; };
@@ -8492,15 +8599,33 @@ function pageGen(t){
         }
         ok("Copied – paste it into a new Outlook email (Ctrl + V).");
       };
-      $(".mol", ed).onclick = () => {
+      $(".mol", ed).onclick = async () => {
         const b64 = str => btoa(unescape(encodeURIComponent(str)));
         const html = `<html><head><meta charset="utf-8"></head><body>${body.innerHTML}</body></html>`;
-        const eml = [to.value.trim() ? `To: ${to.value.trim()}` : "", cc.value.trim() ? `Cc: ${cc.value.trim()}` : "",
-          `Subject: =?utf-8?B?${b64(sub.value)}?=`, "X-Unsent: 1", "MIME-Version: 1.0",
-          "Content-Type: text/html; charset=utf-8", "Content-Transfer-Encoding: base64", "",
-          b64(html).replace(/(.{76})/g, "$1\r\n")].filter((x, i) => x !== "" || i > 6).join("\r\n");
+        const wrap = x => x.replace(/(.{76})/g, "$1\r\n");
+        const bin64 = buf => { const u = new Uint8Array(buf); let t = ""; for (let i = 0; i < u.length; i += 0x8000) t += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(t); };
+        const head = [to.value.trim() ? `To: ${to.value.trim()}` : "", cc.value.trim() ? `Cc: ${cc.value.trim()}` : "",
+          `Subject: =?utf-8?B?${b64(sub.value)}?=`, "X-Unsent: 1", "MIME-Version: 1.0"].filter(Boolean);
+        const pick = att.filter(a => a.on);
+        let eml;
+        if (!pick.length){
+          eml = head.concat(["Content-Type: text/html; charset=utf-8", "Content-Transfer-Encoding: base64", "", wrap(b64(html))]).join("\r\n");
+        } else {
+          ms.className = "status"; ms.textContent = "Attaching the PDFs…";
+          const B = "gx_" + Date.now().toString(36) + Math.random().toString(36).slice(2);
+          const parts = [];
+          for (const a of pick){
+            const f = a.file || await a.h.getFile();
+            const nm = /^[\x20-\x7e]+$/.test(a.name) ? a.name.replace(/"/g, "'") : `=?utf-8?B?${b64(a.name)}?=`;
+            parts.push([`--${B}`, `Content-Type: application/pdf; name="${nm}"`, `Content-Disposition: attachment; filename="${nm}"`,
+                        "Content-Transfer-Encoding: base64", "", wrap(bin64(await f.arrayBuffer()))].join("\r\n"));
+          }
+          eml = head.concat([`Content-Type: multipart/mixed; boundary="${B}"`, "", "This is a multi-part message in MIME format.", "",
+            `--${B}`, "Content-Type: text/html; charset=utf-8", "Content-Transfer-Encoding: base64", "", wrap(b64(html)),
+            ...parts, `--${B}--`, ""]).join("\r\n");
+        }
         downloadBlob(`${sub.value.replace(/[\\/:*?"<>|]+/g, "-")}.eml`, eml);
-        ok("Draft downloaded – open the .eml file and it opens in Outlook ready to send.");
+        ok(`Draft downloaded${pick.length ? ` with ${pick.length} PDF(s) attached` : ""} – open the .eml file and it opens in Outlook ready to send.`);
       };
       $(".mmt", ed).onclick = () => {
         const q = new URLSearchParams(); if (cc.value.trim()) q.set("cc", cc.value.trim());
@@ -8970,7 +9095,7 @@ const GUIDES = {
     tips: ["Skipping the check is allowed – similar lines then default to line 1."]},
   build: {title: "Build Master File", icon: "db", c: "c2",
     where: ["tracker", "misc"],
-    need: [["file", "Control Files", ".xlsb .xlsx .xlsm – or a whole folder"], ["db", "Project Tracker.parquet", "PID / PO"], ["db", "miscelaneous.parquet", "MD Poling, Man_day"]],
+    need: [["file", "Control Files", ".xlsb .xlsx .xlsm – or a whole folder"], ["db", "Project Tracker", ".xlsx straight from 28.Project Tracker (or the .parquet) – PID / PO"], ["db", "miscelaneous.parquet", "MD Poling, Man_day"]],
     steps: [["drop", "Drop the Control Files", "As many as you like, or a folder."],
             ["drop", "Drop the Project Tracker and miscelaneous", "Box 2. A file in the wrong box is caught before anything runs."],
             ["play", "Build Master File", "Box 4 – aggregates, then builds the Master."],
@@ -9040,7 +9165,7 @@ const GUIDES = {
     result: "CF_aggregated.xlsx + _aggregated.parquet + _resume.parquet"},
   master: {title: "Build Master Parquet", icon: "db", c: "c3",
     where: ["tracker", "misc"],
-    need: [["db", "CF_aggregated.parquet", ""], ["db", "Project Tracker.parquet", ""], ["db", "miscelaneous.parquet", ""]],
+    need: [["db", "CF_aggregated.parquet", ""], ["db", "Project Tracker", ".xlsx or .parquet"], ["db", "miscelaneous.parquet", ""]],
     steps: [["drop", "Drop the three files", "Box 1."], ["play", "Build Master", "Box 3."]],
     result: "Master_DD-MM-YYYY.parquet + .xlsx"},
   "dash/tracker": {title: "Planning Dashboard", icon: "grid", c: "c2",
