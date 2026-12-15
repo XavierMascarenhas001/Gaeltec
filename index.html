@@ -1842,7 +1842,7 @@ img.gx-ticon{border-radius:0 !important;background:none !important}
   <span class="hlogo" data-img="GaeltecImage"></span>
   <div class="brand">
     <h1>Gaeltec Tools</h1>
-    <p>SPEN Planning · OHLT UK — control files, master data and reports · <b>version 11-Dec-2026</b></p>
+    <p>SPEN Planning · OHLT UK — control files, master data and reports · <b>version 15-Dec-2026</b></p>
   </div>
   <div class="spacer"></div>
   <span class="hlogo" data-img="SPEN"></span>
@@ -3152,7 +3152,7 @@ function pyPill(){ return h(`<span class="pill pystat"><span class="dot ${PYSTAT
 function dashBar(key){
   const d = DASHES.find(x => x.key === key);
   const el = h(`<div class="dbar"><div class="nav"><button class="btn sm">${I.back} All tools</button><div class="dsw"></div><span class="spacer"></span></div>
-    <div class="dtitle"><div class="ico">${I[d.icon]}</div><div><h1></h1><p></p></div><span class="spacer"></span><span class="pill" title="Page version">v 11-Dec-2026</span></div></div>`);
+    <div class="dtitle"><div class="ico">${I[d.icon]}</div><div><h1></h1><p></p></div><span class="spacer"></span><span class="pill" title="Page version">v 15-Dec-2026</span></div></div>`);
   $("h1", el).textContent = d.title; $(".dtitle p", el).textContent = d.desc;
   $(".nav .btn", el).onclick = () => { location.hash = ""; };
   const sw = $(".dsw", el);
@@ -4577,6 +4577,8 @@ PY_SOURCES["bridge.py"] += "\nimport re\nimport base64 as _b64\n\n# ------------
 /* 11-Dec-2026 (2): protected PDF - generator maps as snips, preview, editable dates / times */
 PY_SOURCES["bridge.py"] += "import re\nimport base64 as _b64\nimport os\n_GS_PRIVATE = (\"contact\", \"address\", \"w3w\", \"reason\")\n\n\ndef _gs_public(r):\n    q = dict(r)\n    for k in _GS_PRIVATE:\n        q[k] = \"\"\n    return q\n\n\ndef _gs_has_private(rows):\n    import tool_generator_sync as G\n    return any(G.clean_text(r.get(k)) for r in rows for k in _GS_PRIVATE)\n\n\ndef _gs_title(r):\n    import tool_generator_sync as G\n    return f\"{G._pte_line(_gs_public(r), w3w=False)} \u2013 {G.gen_spec(r)}\"\n\n\ndef _gs_one_line(m):\n    \"\"\"Areas with one generator: 'PTE \u2013 X' and the generator on one line (email title = PDF title).\"\"\"\n    m[\"html\"] = re.sub(r'(<li style=\"margin:0 0 8px\">)([^<]*)<div style=\"margin:2px 0 0 0;color:#333\">([^<]*)</div></li>',\n                       r'\\1\\2 \u2013 \\3</li>', m[\"html\"])\n    out, lines, i = [], m[\"text\"].split(\"\\n\"), 0\n    while i < len(lines):\n        ln = lines[i]\n        if ln.startswith(\"\u2022 \") and i + 1 < len(lines) and lines[i + 1].startswith(\"      \") and (i + 2 >= len(lines) or not lines[i + 2].startswith(\"      \")):\n            out.append(f\"{ln} \u2013 {lines[i + 1].strip()}\")\n            i += 2\n            continue\n        out.append(ln)\n        i += 1\n    m[\"text\"] = \"\\n\".join(out)\n    return m\n\n\nif \"_gs_email_before_secure\" not in globals():      # appended twice in the page: wrap the 09-Dec gs_email only once\n    _gs_email_before_secure = gs_email\n\n\ndef gs_email(ids=None, outage_path=\"\", password=\"\", overrides=None, log=print):\n    import tool_generator_sync as G\n    m = _gs_email_before_secure(ids=ids, outage_path=outage_path, password=password, log=log)\n    rows = [r for r in (_GS.get(\"email_cands\", {}).get(i) for i in ids or []) if r]\n    private = _gs_has_private(rows)\n    def pub_row(r):\n        q = _gs_public(r)\n        ov = (overrides or {}).get(r[\"_id\"]) or {}\n        for k in (\"start\", \"finish\"):          # a time typed in the PDF preview is used in the email too\n            if ov.get(k) and G._time_of(ov[k]) is not None:\n                q[k] = ov[k]\n        return q\n    pub = G.build_email([pub_row(r) for r in rows])\n    if private:\n        note = \"The customer details and site locations are in the attached password-protected PDF.\"\n        pub[\"text\"] = pub[\"text\"].replace(\"The password for the attachment will follow on separately.\",\n                                          note + \"\\n\\nThe password for the attachment will follow on separately.\")\n        pub[\"html\"] = pub[\"html\"].replace('<p style=\"margin:0 0 11px\">The password for the attachment will follow on separately.</p>',\n                                          f'<p style=\"margin:0 0 11px\">{note}</p><p style=\"margin:0 0 11px\">The password for the attachment will follow on separately.</p>')\n    pub = _gs_one_line(pub)\n    m.update({k: pub[k] for k in (\"subject\", \"text\", \"html\")})\n    m[\"private\"] = private\n    m[\"secure_name\"] = re.sub(r'[\\\\/:*?\"<>|]+', \"-\", m[\"subject\"]).replace(\"\\u2013\", \"-\") + \" - customer details (protected).pdf\"\n    m[\"password_default\"] = password or _GS.get(\"password\", \"\") or \"\"\n    return m\n\n\ndef _gs_times(r, ov=None):\n    \"\"\"(dates text, start, finish) of a generator - the tracker's columns F / G, or what was typed in the preview.\"\"\"\n    import tool_generator_sync as G\n    ov = ov or {}\n    dates = ov.get(\"dates\") or G._span(r[\"_first\"], r[\"_last\"])\n    st = ov.get(\"start\") or (G.fmt_time(G._time_of(r.get(\"start\"))) if not G.is_blank(r.get(\"start\")) else \"\")\n    fi = ov.get(\"finish\") or (G.fmt_time(G._time_of(r.get(\"finish\")), default=\"\") if not G.is_blank(r.get(\"finish\")) else \"\")\n    return dates, st, fi\n\n\ndef gs_secure_fields(ids=None, log=print):\n    \"\"\"What the preview lets you change, per generator: Date(s) required, start and finish.\"\"\"\n    rows = [r for r in (_GS.get(\"email_cands\", {}).get(i) for i in ids or []) if r]\n    rows = sorted(rows, key=lambda r: (r[\"_first\"], r[\"_row\"]))\n    out = []\n    for r in rows:\n        d, st, fi = _gs_times(r)\n        out.append({\"id\": r[\"_id\"], \"title\": _gs_title(r), \"dates\": d, \"start\": st, \"finish\": fi})\n    return {\"rows\": out}\n\n\ndef _gs_snips(path, log=print, max_pages=4):\n    \"\"\"A map PDF / picture of the Generators folder -> PNG snips (white margins cut off).\"\"\"\n    import fitz\n    out = []\n    if re.search(r\"\\.(png|jpe?g)$\", path, re.I):\n        return [open(path, \"rb\").read()]\n    src = fitz.open(path)\n    if src.needs_pass:\n        log(f\"Skipped {os.path.basename(path)}: it is password protected\")\n        return out\n    for pno in range(min(src.page_count, max_pages)):\n        pg = src[pno]\n        pix = pg.get_pixmap(dpi=110, alpha=False)\n        # trim the white margins: the drawn area of the page\n        try:\n            box = None\n            for b in pg.get_bboxlog():\n                r = fitz.Rect(b[1])\n                if r.is_empty or r.is_infinite or r.width > pg.rect.width * 1.01:\n                    continue\n                box = r if box is None else box | r\n            if box is not None:\n                box = (box + (-12, -12, 12, 12)) & pg.rect\n                if box.width > 60 and box.height > 60 and box.get_area() < pg.rect.get_area() * 0.97:\n                    pix = pg.get_pixmap(dpi=110, alpha=False, clip=box)\n        except Exception:\n            pass\n        out.append(pix.tobytes(\"png\"))\n    src.close()\n    return out\n\n\ndef gs_secure_pdf(ids=None, password=\"\", maps=None, overrides=None, preview=False, log=print):\n    \"\"\"The customer details of the ticked generators as an AES-256 password-protected PDF -> {data(b64)}.\n    maps = [{\"path\", \"ids\", \"name\"}]: the PDFs (or pictures) of the outage's Generators / Generator folder -\n    each page goes in as a snip under the generator it belongs to.\n    overrides = {row id: {\"dates\", \"start\", \"finish\"}} typed in the preview.\n    preview=True: the same document without the password (only shown on this screen, never sent).\"\"\"\n    import fitz\n    import tool_generator_sync as G\n    rows = [r for r in (_GS.get(\"email_cands\", {}).get(i) for i in ids or []) if r]\n    if not rows:\n        raise UserError(\"Tick at least one generator.\")\n    password = (password or \"\").strip()\n    if not password and not preview:\n        raise UserError(\"Type the password for the protected PDF (the same as the Generator Tracker / High level planning).\")\n    overrides = overrides or {}\n    rows = sorted(rows, key=lambda r: (r[\"_first\"], r[\"_row\"]))\n    T = G.clean_text\n    doc = fitz.open()\n    W, H, M = 595, 842, 42\n    blue, grey, dark = (0.12, 0.22, 0.39), (0.42, 0.45, 0.5), (0.08, 0.08, 0.1)\n    img = _b64.b64decode(GEN_IMG_PNG) if GEN_IMG_PNG else None\n    A = lambda t: str(t).replace(\"\u2013\", \"-\").replace(\"\u2014\", \"-\")\n    page, y = None, 0\n\n    def new_page():\n        nonlocal page, y\n        page = doc.new_page(width=W, height=H)\n        page.insert_text((M, 34), \"Generator request - customer details (confidential)\", fontsize=9, fontname=\"hebo\", color=grey)\n        page.draw_line((M, 40), (W - M, 40), color=(0.8, 0.83, 0.87), width=0.6)\n        page.insert_text((M, H - 22), \"Contains personal information - do not forward. Delete when the works are complete.\",\n                         fontsize=7.5, fontname=\"helv\", color=grey)\n        y = 60\n\n    def text_box(x, y0, w, txt, size=10, font=\"helv\", color=dark):\n        words, cur, out = A(txt).split(), \"\", []\n        for wd in words:\n            t = (cur + \" \" + wd).strip()\n            if fitz.get_text_length(t, fontname=font, fontsize=size) > w and cur:\n                out.append(cur)\n                cur = wd\n            else:\n                cur = t\n        out.append(cur)\n        for i, ln in enumerate(out):\n            page.insert_text((x, y0 + size + i * (size * 1.3)), ln, fontsize=size, fontname=font, color=color)\n        return len(out) * size * 1.3 + 2\n\n    snips_of = {}\n    for mp in maps or []:\n        try:\n            snips_of[mp[\"path\"]] = _gs_snips(mp[\"path\"], log=log)\n        except Exception as e:\n            log(f\"Couldn't read {mp.get('name')}: {e}\")\n            snips_of[mp[\"path\"]] = []\n    n_snips = 0\n    new_page()\n    for n, r in enumerate(rows):\n        dates, st, fi = _gs_times(r, overrides.get(r[\"_id\"]))\n        fields = [\n            (\"Date(s) required\", dates),\n            (\"Start time\", st),\n            (\"Finish time\", fi),\n            (\"Outage / circuit\", \" \u00b7 \".join(x for x in (T(r.get(\"outage\")), T(r.get(\"circuit\")), T(r.get(\"district\"))) if x)),\n            (\"Generator\", G.gen_spec(r)),\n            (\"Connection type\", T(r.get(\"connection\"))),\n            (\"Isolation point\", T(r.get(\"isolation\"))),\n            (\"Customer / contact\", T(r.get(\"contact\"))),\n            (\"Address\", T(r.get(\"address\"))),\n            (\"What3words\", T(r.get(\"w3w\"))),\n            (\"Reason\", T(r.get(\"reason\"))),\n            (\"Project Manager\", T(r.get(\"pm\"))),\n        ]\n        fields = [(k, v) for k, v in fields if v and str(v).strip() not in (\"\", \"-\", \"\u2013\")]\n        need = 70 + (150 if img else 0) + 22 * len(fields)\n        if y + need > H - 50 and n:\n            new_page()\n        y += text_box(M, y, W - 2 * M, _gs_title(r), size=13, font=\"hebo\", color=blue) + 6\n        if img:\n            page.insert_image(fitz.Rect(M, y, M + 230, y + 137), stream=img, keep_proportion=True)\n            y += 145\n        for k, v in fields:\n            page.insert_text((M, y + 10), k, fontsize=9, fontname=\"hebo\", color=grey)\n            y += text_box(M + 140, y, W - 2 * M - 140, v, size=10) + 4\n        # the generator map(s) from the outage's Generators folder, as snips under the details\n        mine = [mp for mp in (maps or []) if r.get(\"_id\") in (mp.get(\"ids\") or []) and not mp.get(\"_done\")]\n        for mp in mine:\n            mp[\"_done\"] = True\n            for si, png in enumerate(snips_of.get(mp[\"path\"], [])):\n                try:\n                    pm = fitz.Pixmap(png)\n                    w_av = W - 2 * M\n                    h_img = w_av * pm.height / max(pm.width, 1)\n                    h_img = min(h_img, H - 130)\n                    if y + 26 + h_img > H - 40:\n                        new_page()\n                    y += 8\n                    page.insert_text((M, y + 9), f\"Generator map - {mp.get('name', '')}\" + (f\" (page {si + 1})\" if si else \"\"),\n                                     fontsize=9, fontname=\"hebo\", color=grey)\n                    y += 16\n                    rect = fitz.Rect(M, y, M + w_av, y + h_img)\n                    page.insert_image(rect, stream=png, keep_proportion=True)\n                    page.draw_rect(rect, color=(0.8, 0.83, 0.87), width=0.6)\n                    y += h_img + 6\n                    n_snips += 1\n                except Exception as e:\n                    log(f\"Couldn't add {mp.get('name')}: {e}\")\n        y += 10\n        page.draw_line((M, y), (W - M, y), color=(0.85, 0.87, 0.9), width=0.6)\n        y += 18\n    doc.set_metadata({\"title\": \"Generator request - customer details\", \"author\": \"Gaeltec Utilities\"})\n    if preview:\n        data = doc.tobytes(garbage=3, deflate=True)\n    else:\n        data = doc.tobytes(garbage=3, deflate=True, encryption=fitz.PDF_ENCRYPT_AES_256,\n                           owner_pw=password, user_pw=password,\n                           permissions=int(fitz.PDF_PERM_PRINT | fitz.PDF_PERM_ACCESSIBILITY))\n    doc.close()\n    return {\"data\": _b64.b64encode(data).decode(\"ascii\"), \"size\": len(data), \"n\": len(rows),\n            \"maps\": sum(1 for mp in (maps or []) if mp.get(\"_done\")), \"snips\": n_snips}\n";
 PY_SOURCES["bridge.py"] += "\n# ---------------------------------------------------------------------------\n# 11-Dec-2026 (3): the Connection type of each generator in the email line and the PDF title\n#   \"(x1) Generator \u2013 3 phase \u2013 25 kVa \u2013 30 m of cable \u2013 Connection: Direct\"\n# ---------------------------------------------------------------------------\ndef _gx_conn_spec():\n    import tool_generator_sync as G\n    if getattr(G, \"_gen_spec_plain\", None):\n        return\n    G._gen_spec_plain = G.gen_spec\n    def gen_spec(r):\n        base = G._gen_spec_plain(r)\n        conn = G.clean_text(r.get(\"connection\"))\n        if conn and conn.lower() not in base.lower():\n            base += f\" \u2013 {conn if 'connect' in conn.lower() else 'Connection: ' + conn}\"\n        return base\n    G.gen_spec = gen_spec\n\n\ntry:\n    _gx_conn_spec()\nexcept Exception:\n    pass\n";
+/* 15-Dec-2026: parquet writes survive pyarrow being loaded after pandas */
+PY_SOURCES["bridge.py"] += "\n# ---------------------------------------------------------------------------\n# 15-Dec-2026: writing a parquet first (Build Master with the Project Tracker as\n# Excel) hit the same pandas/pyarrow mix-up that reading one used to: pyarrow is\n# loaded after pandas in the browser, so pandas' pyarrow flags are stale and its\n# pyarrow types half-register ('No type extension ... arrow.py_extension_type',\n# then 'A type extension with name pandas.period already defined').\n# DataFrame.to_parquet now refreshes the flags first, and recovers if it happens.\n# ---------------------------------------------------------------------------\ndef _gx_to_parquet_guard():\n    import sys\n    import pandas as _pd\n    if getattr(_pd.DataFrame.to_parquet, \"_gx\", False):\n        return\n    _orig = _pd.DataFrame.to_parquet\n\n    def _reset():\n        try:\n            import pyarrow as pa\n        except ImportError:\n            return\n        sys.modules.pop(\"pandas.core.arrays.arrow.extension_types\", None)\n        for t in (\"pandas.period\", \"pandas.interval\"):\n            try:\n                pa.unregister_extension_type(t)\n            except Exception:\n                pass\n\n    def to_parquet(self, *a, **k):\n        try:\n            _gx_pyarrow_flags()\n        except Exception:\n            pass\n        try:\n            return _orig(self, *a, **k)\n        except Exception as e:\n            msg = str(e)\n            if \"already defined\" not in msg and \"py_extension_type\" not in msg:\n                raise\n            _reset()\n            try:\n                _gx_pyarrow_flags()\n            except Exception:\n                pass\n            return _orig(self, *a, **k)\n    to_parquet._gx = True\n    to_parquet.__wrapped__ = _orig\n    _pd.DataFrame.to_parquet = to_parquet\n\n\ntry:\n    _gx_to_parquet_guard()\nexcept Exception:\n    pass\n";
 
 function homeMapEl(opts = {}){
   const NS = "http://www.w3.org/2000/svg";
@@ -7048,19 +7050,20 @@ const AccessMaps = (() => {
   const EXT = /\.(pdf|png|jpe?g|webp|gif|bmp)$/i, AM = /access[\s_\-]*maps?/i;
   async function root(ask){
     if (typeof OUTAGES_ROOT !== "undefined" && OUTAGES_ROOT) return OUTAGES_ROOT;
-    let hnd = await dbGet(KEY);
-    if (hnd){
-      let p = "prompt"; try { p = await hnd.queryPermission({mode: "read"}); } catch(e){}
-      if (p !== "granted" && ask){ try { p = await hnd.requestPermission({mode: "read"}); } catch(e){} }
-      if (p === "granted"){ try { OUTAGES_ROOT = hnd; } catch(e){} return hnd; }
+    const st = await dbGet(KEY), saved = Array.isArray(st) ? st : (st ? [st] : []);
+    if (saved.length){
+      const v = gxMultiRoot(saved);
+      let p = "prompt"; try { p = await v.queryPermission({mode: "read"}); } catch(e){}
+      if (p !== "granted" && ask){ try { p = await v.requestPermission({mode: "read"}); } catch(e){} }
+      if (p === "granted"){ try { OUTAGES_ROOT = v; } catch(e){} return v; }
       if (!ask) return null;
     }
     if (!ask) return null;
-    if (!window.showDirectoryPicker) throw new Error("This browser can't open folders – use Microsoft Edge or Google Chrome.");
-    hnd = await showDirectoryPicker({id: "outages-programme", mode: "read"});
-    try { OUTAGES_ROOT = hnd; } catch(e){}
-    await dbSet(KEY, hnd);
-    return hnd;
+    const hs = await gxPickRoots();                 // one or more folders
+    const v = gxMultiRoot(hs);
+    try { OUTAGES_ROOT = v; } catch(e){}
+    await dbSet(KEY, hs);
+    return v;
   }
   const PREF = "gaeltec.am.pref";
   const getPref = () => { try { return localStorage.getItem(PREF) === "wz" ? "wz" : "am"; } catch(e){ return "am"; } };
@@ -7093,7 +7096,9 @@ const AccessMaps = (() => {
     }
     return files.sort(byName);
   }
+  const RKS = new WeakMap();
   async function resolve(r, f){
+    if (r && r._roots){ for (const x of r._roots){ const d = await resolve(x, f); if (d) return d; } return null; }
     const parts = String(f).replace(/^\\\\/, "").split(/[\\/]+/).filter(Boolean), lp = parts.map(_lc);
     const walk = async st => { let d = r; for (const p of parts.slice(st)){ try { d = await d.getDirectoryHandle(p); } catch(e){ return null; } } return d; };
     const i = lp.lastIndexOf(_lc(r.name));
@@ -7102,8 +7107,9 @@ const AccessMaps = (() => {
       let ok = false; try { await r.getDirectoryHandle(parts[k]); ok = true; } catch(e){}
       if (ok){ const d = await walk(k); if (d) return d; }
     }
-    if (!ROOTKIDS) ROOTKIDS = new Set((await lsRaw(r)).filter(x => x.kind === "directory").map(x => _lc(x.name)));
-    return _resolveFolder(r, f, ROOTKIDS);               // the original (slower) look-up as a last resort
+    let rk = RKS.get(r);
+    if (!rk){ rk = new Set((await lsRaw(r)).filter(x => x.kind === "directory").map(x => _lc(x.name))); RKS.set(r, rk); }
+    return _resolveFolder(r, f, rk);               // the original (slower) look-up as a last resort
   }
   /* one outage folder -> {maps: {am:[], wz:[]}, pons:[], missing} ; onMaps fires as soon as the maps are known */
   function scan(r, f, onMaps){
@@ -8336,6 +8342,33 @@ function teamBlock(onChange){
 
 /* ---- outage-folder look-ups: the user picks the "1 - Outages Programme" folder once ---- */
 let OUTAGES_ROOT = null;
+/* 14-Dec-2026: several outage folders at once (another year's or district's "Outages Programme",
+   a second drive ...): they behave as one folder - every look-up tries each of them in turn */
+function gxMultiRoot(hs){
+  hs = (hs || []).filter(Boolean);
+  if (hs.length < 2) return hs[0] || null;
+  const nf = () => new DOMException("Not found", "NotFoundError");
+  return {kind: "directory", name: hs.map(x => x.name).join(" + "), _roots: hs,
+    async *values(){ for (const x of hs) for await (const y of x.values()) yield y; },
+    async *entries(){ for (const x of hs) for await (const y of x.entries()) yield y; },
+    async getDirectoryHandle(n, o){ for (const x of hs){ try { return await x.getDirectoryHandle(n, o); } catch(e){} } throw nf(); },
+    async getFileHandle(n, o){ for (const x of hs){ try { return await x.getFileHandle(n, o); } catch(e){} } throw nf(); },
+    async queryPermission(o){ for (const x of hs){ let p = "prompt"; try { p = await x.queryPermission(o); } catch(e){} if (p !== "granted") return p; } return "granted"; },
+    async requestPermission(o){ let all = "granted"; for (const x of hs){ let p = "denied"; try { p = await x.requestPermission(o); } catch(e){} if (p !== "granted") all = p; } return all; }};
+}
+/* choose one folder, then as many more as needed (the browser's picker takes one at a time) */
+async function gxPickRoots(){
+  if (!window.showDirectoryPicker) throw new Error("This browser can't open folders – use Microsoft Edge or Google Chrome.");
+  const hs = [];
+  for (;;){
+    let x;
+    try { x = await showDirectoryPicker({id: "outages-programme", mode: "read"}); }
+    catch(e){ if (!hs.length) throw e; break; }
+    if (!hs.some(y => y.name === x.name)) hs.push(x);
+    if (!confirm(`Outage folder(s) chosen:\n  • ${hs.map(y => y.name).join("\n  • ")}\n\nAdd another folder? (e.g. another year's or district's “Outages Programme”)\n\nOK = add another · Cancel = done`)) break;
+  }
+  return hs;
+}
 const _lc = x => String(x).toLowerCase();
 const _nn = x => String(x).replace(/[\s_\-]+/g, " ").trim().toLowerCase();
 const _skipName = n => n.startsWith("~$") || _lc(n).startsWith("arquive");
@@ -8350,7 +8383,16 @@ async function _sub(dir, name){
   try { return await dir.getDirectoryHandle(name); }
   catch(e){ try { return (await _ls(dir)).find(x => x.kind === "directory" && _lc(x.name) === _lc(name)) || null; } catch(e2){ return null; } }
 }
+const _RK = new WeakMap();
 async function _resolveFolder(root, winPath, rootKids){
+  if (root && root._roots){
+    for (const x of root._roots){
+      let rk = _RK.get(x);
+      if (!rk){ rk = new Set((await _ls(x)).filter(y => y.kind === "directory").map(y => _lc(y.name))); _RK.set(x, rk); }
+      const d = await _resolveFolder(x, winPath, rk); if (d) return d;
+    }
+    return null;
+  }
   const parts = String(winPath).replace(/^\\\\/, "").split(/[\\/]+/).filter(Boolean), lp = parts.map(_lc);
   const starts = [];
   const i = lp.lastIndexOf(_lc(root.name)); if (i >= 0) starts.push(i + 1);
@@ -8437,8 +8479,8 @@ async function readOutageFolders(root, folders, onProg){
 async function outageFolderLookups(folders, statusEl){
   if (!window.showDirectoryPicker) throw new Error("This browser can't open folders – use Microsoft Edge or Google Chrome.");
   if (!OUTAGES_ROOT){
-    statusEl.textContent = "Choose the “1 - Outages Programme” folder (the one the Outage # links point into)…";
-    OUTAGES_ROOT = await showDirectoryPicker({id: "outages-programme", mode: "read"});
+    statusEl.textContent = "Choose the “1 - Outages Programme” folder(s) the Outage # links point into – you can add several…";
+    OUTAGES_ROOT = gxMultiRoot(await gxPickRoots());
   }
   if (!folders.length) return {totals: {}, n: 0, missing: [], timedOut: 0};
   const r = await readOutageFolders(OUTAGES_ROOT, folders, (i, n, f) => { statusEl.textContent = `Folder ${i} of ${n}: ${f.split(/[\\/]/).slice(-2).join(" \\ ")}`; });
@@ -8457,7 +8499,7 @@ function folderSummary(r){
     `Work Instructions found: ${t.work_instructions || 0} of ${n} (hospital / what3words read from ${t.site_info || 0})`,
     `Workpack Zones PDFs: ${t.workpack_zones || 0} of ${n} · Access Maps Returned PDFs: ${t.access_maps || 0} of ${n}`,
     `Generators PDFs: ${t.generators || 0} of ${n}`];
-  if (r.missing.length) L.push(`${r.missing.length} folder(s) not found under the chosen folder – choose “1 - Outages Programme” itself (Change folder).`);
+  if (r.missing.length) L.push(`${r.missing.length} folder(s) not found under the chosen folder – choose “1 - Outages Programme” itself, or add the other folders they're in (Change folder).`);
   if (r.timedOut) L.push(`${r.timedOut} folder(s) took over 30 s and were skipped.`);
   return L.join("\n");
 }
