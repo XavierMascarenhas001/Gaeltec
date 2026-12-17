@@ -1835,6 +1835,13 @@ img.gx-ticon{border-radius:0 !important;background:none !important}
 .sfpv table thead th{position:sticky;top:0;z-index:2}
 :root[data-theme=dark] .sfpv .sfl-j{background:#334155;color:#cbd5e1}
 
+/* 17-Dec-2026: outage folders strip, ORF lines */
+.gx-roots{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0 2px;font-size:12.5px;color:var(--muted,#64748b)}
+.gx-roots span{flex:1;min-width:0}.gx-roots i{font-style:normal;font-weight:700;color:var(--blue,#2563eb)}
+.gx-orf .gx-orf1 span{font-weight:700}
+.gx-panel table tbody tr,.gx-panel table tbody td{background:transparent !important;color:inherit !important}
+.gx-orfsrc{font-size:11px;color:var(--muted,#64748b);margin:-2px 0 6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
 </style>
 </head>
 <body>
@@ -1842,7 +1849,7 @@ img.gx-ticon{border-radius:0 !important;background:none !important}
   <span class="hlogo" data-img="GaeltecImage"></span>
   <div class="brand">
     <h1>Gaeltec Tools</h1>
-    <p>SPEN Planning · OHLT UK — control files, master data and reports · <b>version 15-Dec-2026</b></p>
+    <p>SPEN Planning · OHLT UK — control files, master data and reports · <b>version 17-Dec-2026</b></p>
   </div>
   <div class="spacer"></div>
   <span class="hlogo" data-img="SPEN"></span>
@@ -3152,7 +3159,7 @@ function pyPill(){ return h(`<span class="pill pystat"><span class="dot ${PYSTAT
 function dashBar(key){
   const d = DASHES.find(x => x.key === key);
   const el = h(`<div class="dbar"><div class="nav"><button class="btn sm">${I.back} All tools</button><div class="dsw"></div><span class="spacer"></span></div>
-    <div class="dtitle"><div class="ico">${I[d.icon]}</div><div><h1></h1><p></p></div><span class="spacer"></span><span class="pill" title="Page version">v 15-Dec-2026</span></div></div>`);
+    <div class="dtitle"><div class="ico">${I[d.icon]}</div><div><h1></h1><p></p></div><span class="spacer"></span><span class="pill" title="Page version">v 17-Dec-2026</span></div></div>`);
   $("h1", el).textContent = d.title; $(".dtitle p", el).textContent = d.desc;
   $(".nav .btn", el).onclick = () => { location.hash = ""; };
   const sw = $(".dsw", el);
@@ -4579,6 +4586,8 @@ PY_SOURCES["bridge.py"] += "import re\nimport base64 as _b64\nimport os\n_GS_PRI
 PY_SOURCES["bridge.py"] += "\n# ---------------------------------------------------------------------------\n# 11-Dec-2026 (3): the Connection type of each generator in the email line and the PDF title\n#   \"(x1) Generator \u2013 3 phase \u2013 25 kVa \u2013 30 m of cable \u2013 Connection: Direct\"\n# ---------------------------------------------------------------------------\ndef _gx_conn_spec():\n    import tool_generator_sync as G\n    if getattr(G, \"_gen_spec_plain\", None):\n        return\n    G._gen_spec_plain = G.gen_spec\n    def gen_spec(r):\n        base = G._gen_spec_plain(r)\n        conn = G.clean_text(r.get(\"connection\"))\n        if conn and conn.lower() not in base.lower():\n            base += f\" \u2013 {conn if 'connect' in conn.lower() else 'Connection: ' + conn}\"\n        return base\n    G.gen_spec = gen_spec\n\n\ntry:\n    _gx_conn_spec()\nexcept Exception:\n    pass\n";
 /* 15-Dec-2026: parquet writes survive pyarrow being loaded after pandas */
 PY_SOURCES["bridge.py"] += "\n# ---------------------------------------------------------------------------\n# 15-Dec-2026: writing a parquet first (Build Master with the Project Tracker as\n# Excel) hit the same pandas/pyarrow mix-up that reading one used to: pyarrow is\n# loaded after pandas in the browser, so pandas' pyarrow flags are stale and its\n# pyarrow types half-register ('No type extension ... arrow.py_extension_type',\n# then 'A type extension with name pandas.period already defined').\n# DataFrame.to_parquet now refreshes the flags first, and recovers if it happens.\n# ---------------------------------------------------------------------------\ndef _gx_to_parquet_guard():\n    import sys\n    import pandas as _pd\n    if getattr(_pd.DataFrame.to_parquet, \"_gx\", False):\n        return\n    _orig = _pd.DataFrame.to_parquet\n\n    def _reset():\n        try:\n            import pyarrow as pa\n        except ImportError:\n            return\n        sys.modules.pop(\"pandas.core.arrays.arrow.extension_types\", None)\n        for t in (\"pandas.period\", \"pandas.interval\"):\n            try:\n                pa.unregister_extension_type(t)\n            except Exception:\n                pass\n\n    def to_parquet(self, *a, **k):\n        try:\n            _gx_pyarrow_flags()\n        except Exception:\n            pass\n        try:\n            return _orig(self, *a, **k)\n        except Exception as e:\n            msg = str(e)\n            if \"already defined\" not in msg and \"py_extension_type\" not in msg:\n                raise\n            _reset()\n            try:\n                _gx_pyarrow_flags()\n            except Exception:\n                pass\n            return _orig(self, *a, **k)\n    to_parquet._gx = True\n    to_parquet.__wrapped__ = _orig\n    _pd.DataFrame.to_parquet = to_parquet\n\n\ntry:\n    _gx_to_parquet_guard()\nexcept Exception:\n    pass\n";
+/* 17-Dec-2026: Outage Request Form (ORF) for the map */
+PY_SOURCES["bridge.py"] += "\n# ---------------------------------------------------------------------------\n# 17-Dec-2026: the Outage Request Form (ORF) in the outage folder, for the map:\n#   sheet \"Outage Planning Information\": E16 start time, G16 finish time, G18 J number\n#   sheet \"Substations\": J6 number of customers\n# ---------------------------------------------------------------------------\ndef _orf_sheet(wb, *names):\n    want = [re.sub(r\"[^a-z]\", \"\", n.lower()) for n in names]\n    for ws in wb.worksheets:\n        k = re.sub(r\"[^a-z]\", \"\", ws.title.lower())\n        if k in want:\n            return ws\n    for ws in wb.worksheets:                       # \"Outage Planning Info\", \"Substation(s)\" ...\n        k = re.sub(r\"[^a-z]\", \"\", ws.title.lower())\n        if any(k.startswith(w[:10]) or w.startswith(k[:10]) for w in want if len(k) >= 6):\n            return ws\n    return None\n\n\ndef _orf_cell(ws, ref):\n    \"\"\"value of a cell, also when it sits inside a merged block\"\"\"\n    v = ws[ref].value\n    if v is None:\n        for rg in ws.merged_cells.ranges:\n            if ref in rg:\n                v = ws.cell(rg.min_row, rg.min_col).value\n                break\n    return v\n\n\ndef _orf_time(v):\n    import datetime as _dt\n    if v is None or (isinstance(v, str) and not v.strip()):\n        return \"\"\n    if isinstance(v, _dt.datetime):\n        return v.strftime(\"%H:%M\")\n    if isinstance(v, _dt.time):\n        return v.strftime(\"%H:%M\")\n    if isinstance(v, (int, float)) and 0 <= float(v) < 1:\n        mins = int(round(float(v) * 24 * 60))\n        return f\"{mins // 60:02d}:{mins % 60:02d}\"\n    if isinstance(v, (int, float)) and 100 <= float(v) <= 2359:\n        n = int(v)\n        return f\"{n // 100:02d}:{n % 100:02d}\"\n    return str(v).strip()\n\n\ndef _orf_text(v):\n    if v is None:\n        return \"\"\n    if isinstance(v, float) and v.is_integer():\n        return str(int(v))\n    return str(v).strip()\n\n\ndef orf_read(path, password=\"\", log=print):\n    \"\"\"The Outage Request Form -> {start, finish, j, customers, file}.\"\"\"\n    import io as _io\n    from openpyxl import load_workbook\n    raw = open(path, \"rb\").read()\n    if raw[:4] != b\"PK\\x03\\x04\":\n        if raw[:8] == bytes.fromhex(\"D0CF11E0A1B11AE1\"):\n            import tool_generator_sync as G\n            try:\n                raw, _ = G.decrypt_if_needed(raw, password or \"\")\n            except Exception as e:\n                if not password:\n                    return {\"file\": os.path.basename(path), \"need_password\": True}\n                return {\"file\": os.path.basename(path), \"error\": f\"Couldn't open the ORF: {e}\"}\n        else:\n            return {\"file\": os.path.basename(path), \"error\": \"The ORF isn't an .xlsx / .xlsm workbook.\"}\n    wb = load_workbook(_io.BytesIO(raw), data_only=True, read_only=False, keep_links=False)\n    out = {\"file\": os.path.basename(path)}\n    ws = _orf_sheet(wb, \"Outage Planning Information\")\n    if ws is not None:\n        out[\"start\"] = _orf_time(_orf_cell(ws, \"E16\"))\n        out[\"finish\"] = _orf_time(_orf_cell(ws, \"G16\"))\n        out[\"j\"] = _orf_text(_orf_cell(ws, \"G18\"))\n    else:\n        out[\"note\"] = \"No 'Outage Planning Information' sheet\"\n    ws2 = _orf_sheet(wb, \"Substations\", \"Substation\")\n    if ws2 is not None:\n        out[\"customers\"] = _orf_text(_orf_cell(ws2, \"J6\"))\n    wb.close()\n    return out\n";
 
 function homeMapEl(opts = {}){
   const NS = "http://www.w3.org/2000/svg";
@@ -5500,6 +5509,7 @@ function homeMapEl(opts = {}){
             ${row("Circuit", esc(o.circuit || "—"))}${row("Job", esc(o.job || "—"))}${row("Scheme", esc(o.scheme || ""))}
             ${row("Project", esc(o.project && o.project !== o.title ? o.project : ""))}${row("SPEN PM", esc(o.pm || ""))}
             ${row("District", esc(o.districtRaw || ""))}
+            <div class="gx-orf"></div>
             ${d.has && !d.inMaster ? `<div class="gh-miss">Not found in the Master for this date</div>` : ""}
           </div>
         </div>
@@ -5557,6 +5567,33 @@ function homeMapEl(opts = {}){
     back.onclick = close; $(".gx-x", wrap).onclick = close;
     setTimeout(() => { const x = $(".gx-x", wrap); if (x) x.focus({preventScroll: true}); }, 60);
     AccessMaps.fill($(".gx-am", wrap), (o.d && o.d.folders) || [], o, wrap);
+    /* 17-Dec-2026: from the Outage Request Form in the outage folder */
+    const orfBox = $(".gx-orf", wrap);
+    const showOrf = async ask => {
+      if (!orfBox || !orfBox.isConnected) return;
+      const rr = (k, v, cls) => `<div class="gx-r${cls ? " " + cls : ""}"><em>${k}</em><span>${v}</span></div>`;
+      orfBox.innerHTML = rr("ORF", `<span class="muted">Reading the Outage Request Form…</span>`);
+      let v = null;
+      try { v = await AccessMaps.orf((o.d && o.d.folders) || [], ask); } catch(e){ v = {error: e.message}; }
+      if (!orfBox.isConnected) return;
+      if (!v){ orfBox.innerHTML = ""; return; }
+      if (v.needRoot){ orfBox.innerHTML = rr("ORF", `<span class="muted">Allow the outage folder (Access maps below) to read the Outage Request Form</span>`); return; }
+      if (v.none){ orfBox.innerHTML = rr("ORF", `<span class="muted">No Outage Request Form (ORF) in the outage folder</span>`); return; }
+      if (v.need_password){ orfBox.innerHTML = rr("ORF", `<span class="muted">${esc(v.file)} is password protected – type the password in “Your files” on the main page</span>`); return; }
+      if (v.error){ orfBox.innerHTML = rr("ORF", `<span class="muted">${esc(v.error)}</span>`); return; }
+      orfBox.innerHTML =
+        rr("Work time", v.start || v.finish ? `🕗 ${esc(v.start || "?")} – ${esc(v.finish || "?")}` : "—", "gx-orf1") +
+        rr("J number", esc(v.j || "—")) +
+        rr("Customers", esc(v.customers || "—")) +
+        `<div class="gx-orfsrc" title="${esc(v.file || "")}">from ${esc(v.file || "the ORF")}</div>`;
+      if (v.customers){ const f = [...wrap.querySelectorAll(".gx-f")].find(x => /customers/i.test(x.querySelector("small").textContent));
+        if (f && f.querySelector("b").textContent.trim() === "—"){ f.querySelector("b").textContent = v.customers; f.classList.add("on"); f.title = "From the Outage Request Form"; } }
+    };
+    showOrf(false);
+    const onRoots = () => showOrf(false);
+    window.addEventListener("gx-outroots", onRoots);
+    $(".gx-am", wrap) && new MutationObserver((_, ob) => { if (!wrap.isConnected){ ob.disconnect(); window.removeEventListener("gx-outroots", onRoots); } }).observe(root, {childList: true});
+    { const amBox = $(".gx-am", wrap); if (amBox) amBox.addEventListener("click", e => { if (e.target.closest(".gx-amgo, .gx-amre, .gx-amadd")) setTimeout(() => showOrf(false), 1500); }); }
     const allPoles = () => { if (!MS) return; const day = HM.day; close(); setTimeout(() => MS.showOutage(o, day), 120); };
     $(".gx-allpoles", wrap).onclick = allPoles;
     $(".gx-top h2", wrap).onclick = allPoles;
@@ -6158,8 +6195,9 @@ window.MapSearch = (() => {
           const pdfs = FI.pdfs;
           if (!res.files.length){
             draw(`<b>${res.missing === res.total ? "The outage folder wasn't found under the chosen folder." : "No Workpack Zones or Access Maps in the outage folder."}</b>
-              <span>${esc(folders[0])}</span><button class="gh-btn ghost gs-ask">📂 Choose another folder</button>`);
+              <span>${esc(folders[0])}</span><button class="gh-btn gs-add">＋ Add another folder</button><button class="gh-btn ghost gs-ask">📂 Change folder</button>`);
             $(".gs-ask", box).onclick = async () => { await AccessMaps.forget(); FIDX.clear(); look(true); };
+            $(".gs-add", box).onclick = async () => { try { await AccessMaps.addRoot(); } catch(e){ if (e.name !== "AbortError") alert(e.message); return; } FIDX.clear(); look(true); };
             return;
           }
           let hits = FI.idx[v.id] ? [FI.idx[v.id]] : [];
@@ -7186,6 +7224,7 @@ const AccessMaps = (() => {
   }
   async function fill(box, folders, o, wrap){
     if (!box) return;
+    setTimeout(() => rootsBar(box, () => fill(box, folders, o, wrap)), 0);
     folders = (folders || []).filter(f => f && !/^(https?|mailto|ftp):/i.test(f));
     if (!folders.length){ box.innerHTML = `<p class="gx-amnote">No outage folder link (Outage #) in the High level planning for this outage.</p>`; return; }
     const draw = async ask => {
@@ -7228,10 +7267,11 @@ const AccessMaps = (() => {
       if (!items.length){
         if (pending){ box.innerHTML = seg + `<p class="gx-amnote gx-amwait">Looking in ${esc(KINDS[pref].title)}…</p>`; wireSeg(); return; }
         box.innerHTML = seg + `<p class="gx-amnote">${missing === folders.length ? "The outage folder wasn't found under the chosen folder." : "No “Access Maps Returned” or “Workpack Zones” maps in the outage folder."}
-          <button class="btn sm gx-amre">Choose another folder</button></p>`;
+          <button class="btn sm gx-amadd">＋ Add another folder</button> <button class="btn sm ghost gx-amre">Change folder</button></p>`;
         if (missing < folders.length){ box.insertAdjacentHTML("beforeend", poHtml); const pl = $(".gx-polist", box); if (pl) drawItems(pl, pons); }
         wireSeg();
         $(".gx-amre", box).onclick = async () => { await forget(); draw(true); };
+        $(".gx-amadd", box).onclick = async () => { try { await addRoot(); } catch(e){ if (e.name !== "AbortError") alert(e.message); return; } rootsBar(box); draw(false); };
         return;
       }
       box.innerHTML = seg + (fell ? `<p class="gx-amnote">No ${esc(KINDS[pref].title)} folder here – showing ${esc([...used].join(", "))}.</p>` : "")
@@ -7306,7 +7346,67 @@ const AccessMaps = (() => {
     out.sort((a, b) => _lc(a.rel) < _lc(b.rel) ? -1 : 1);
     return {files: out, missing, none, total: folders.length};
   }
-  return {fill, prefetch, clear: clearMem, files, genPdfs, forget: forgetRoot};
+  /* 17-Dec-2026: more than one outage folder */
+  async function addRoot(){
+    if (!OUTAGES_ROOT){ const st = await dbGet(KEY), saved = Array.isArray(st) ? st : (st ? [st] : []);
+      if (saved.length){ const v = gxMultiRoot(saved); try { await v.requestPermission({mode: "read"}); } catch(e){} OUTAGES_ROOT = v; } }
+    await gxAddRoot();
+    await dbSet(KEY, gxRootList()); clearMem(); ORF.clear();
+    return OUTAGES_ROOT;
+  }
+  async function savedNames(){
+    if (OUTAGES_ROOT) return gxRootList().map(x => x.name);
+    const st = await dbGet(KEY); return (Array.isArray(st) ? st : (st ? [st] : [])).map(x => x.name);
+  }
+  /* a strip under a box: the folders in use + "＋ Add another folder" */
+  async function rootsBar(after, onChange){
+    if (!after || !after.parentNode) return;
+    let bar = after.nextElementSibling && after.nextElementSibling.classList.contains("gx-roots") ? after.nextElementSibling : null;
+    if (!bar){ bar = h(`<div class="gx-roots"></div>`); after.after(bar); }
+    const names = await savedNames();
+    bar.innerHTML = `<span>📂 ${names.length ? names.map(esc).join(" <i>+</i> ") : "No outage folder chosen yet"}</span><button class="btn sm gx-radd">＋ Add another folder</button>${names.length ? `<button class="btn sm ghost gx-rchg">Change</button>` : ""}`;
+    $(".gx-radd", bar).onclick = async () => { try { await addRoot(); } catch(e){ if (e.name !== "AbortError") alert(e.message); return; } rootsBar(after, onChange); onChange && onChange(); };
+    const chg = $(".gx-rchg", bar);
+    if (chg) chg.onclick = async () => { await forgetRoot(); ORF.clear(); try { await root(true); } catch(e){} rootsBar(after, onChange); onChange && onChange(); };
+  }
+  /* the Outage Request Form (ORF) of an outage: start / finish time, J number, customers */
+  const ORF = new Map();
+  const ORF_RX = /outage[\s_\-]*request|(^|[^a-z])orf([^a-z]|$)/i;
+  async function orf(folders, ask){
+    folders = (folders || []).filter(f => f && !/^(https?|mailto|ftp):/i.test(f));
+    if (!folders.length) return null;
+    const r = await root(ask);
+    if (!r) return {needRoot: true};
+    for (const f of folders){
+      if (ORF.has(f)){ const v = await ORF.get(f); if (v) return v; continue; }
+      const job = (async () => {
+        const d = await resolve(r, f).catch(() => null);
+        if (!d) return null;
+        let level = [[d, ""]], found = [];
+        for (let depth = 0; depth <= 2 && level.length && !found.length; depth++){
+          const lists = await pool(level, ([x]) => lsRaw(x)), next = [];
+          lists.forEach((kids, i) => (kids || []).forEach(c => { if (_skipName(c.name)) return;
+            if (c.kind === "file"){ if (ORF_RX.test(c.name) && /\.(xlsx|xlsm|xls)$/i.test(c.name)) found.push(c); }
+            else if (depth < 2) next.push([c, level[i][1] + c.name + "/"]); }));
+          level = next;
+        }
+        if (!found.length) return {none: true};
+        const files = await Promise.all(found.map(async c => { try { return await c.getFile(); } catch(e){ return null; } }));
+        const fl = files.filter(Boolean).sort((a, b) => b.lastModified - a.lastModified)[0];
+        if (!fl) return {none: true};
+        const dir = await PY.mount([{rel: "orf/" + fl.name, file: fl}]);
+        try {
+          const pw = (typeof GX_SHARED_PW !== "undefined" && GX_SHARED_PW) || (typeof CALX !== "undefined" && CALX.password) || "";
+          return (await PY.call("orf_read", {path: `${dir}/orf/${fl.name}`, password: pw}, {needs: pw ? NEED_GS_CRYPT : []})).result;
+        } finally { try { PY.unmount(dir); } catch(e){} }
+      })().catch(e => ({error: e.message}));
+      ORF.set(f, job);
+      const v = await job;
+      if (v && !v.none) return v;
+    }
+    return {none: true};
+  }
+  return {fill, prefetch, clear: () => { clearMem(); ORF.clear(); }, files, genPdfs, forget: async () => { await forgetRoot(); ORF.clear(); }, addRoot, rootsBar, orf, savedNames};
 })();
 
 function home(){
@@ -8359,15 +8459,17 @@ function gxMultiRoot(hs){
 /* choose one folder, then as many more as needed (the browser's picker takes one at a time) */
 async function gxPickRoots(){
   if (!window.showDirectoryPicker) throw new Error("This browser can't open folders – use Microsoft Edge or Google Chrome.");
-  const hs = [];
-  for (;;){
-    let x;
-    try { x = await showDirectoryPicker({id: "outages-programme", mode: "read"}); }
-    catch(e){ if (!hs.length) throw e; break; }
-    if (!hs.some(y => y.name === x.name)) hs.push(x);
-    if (!confirm(`Outage folder(s) chosen:\n  • ${hs.map(y => y.name).join("\n  • ")}\n\nAdd another folder? (e.g. another year's or district's “Outages Programme”)\n\nOK = add another · Cancel = done`)) break;
-  }
-  return hs;
+  return [await showDirectoryPicker({id: "outages-programme", mode: "read"})];   // more with "＋ Add another folder"
+}
+const gxRootList = () => OUTAGES_ROOT ? (OUTAGES_ROOT._roots || [OUTAGES_ROOT]) : [];
+/* add one more outage folder to the ones already chosen (17-Dec-2026) */
+async function gxAddRoot(){
+  if (!window.showDirectoryPicker) throw new Error("This browser can't open folders – use Microsoft Edge or Google Chrome.");
+  const x = await showDirectoryPicker({id: "outages-programme-more", mode: "read"});
+  const cur = gxRootList().filter(y => y.name !== x.name);
+  OUTAGES_ROOT = gxMultiRoot([...cur, x]);
+  try { window.dispatchEvent(new CustomEvent("gx-outroots", {detail: gxRootList()})); } catch(e){}
+  return OUTAGES_ROOT;
 }
 const _lc = x => String(x).toLowerCase();
 const _nn = x => String(x).replace(/[\s_\-]+/g, " ").trim().toLowerCase();
@@ -8536,10 +8638,12 @@ function pageCal(t){
 
   /* 4 - folder look-ups */
   const b4 = box(4, "Folder look-ups (optional · Edge or Chrome)", "Looks inside each outage's linked folder for the Outage Request (Jay number, customers, start / end), Work Instructions (closest hospital + what3words), Workpack Zones / Access Maps Returned PDFs and Generators PDFs.");
-  const fl = h(`<div class="row" style="align-items:center"><button class="btn">${I.folder} Look inside the outage folders</button><button class="btn sm ghost chg">Change folder</button><span class="status"></span></div>`);
+  const fl = h(`<div class="row" style="align-items:center"><button class="btn">${I.folder} Look inside the outage folders</button><button class="btn sm add">＋ Add another folder</button><button class="btn sm ghost chg">Change folder</button><span class="status"></span></div>`);
   const flStat = $(".status", fl), flOut = h(`<div class="status" style="margin-top:8px;white-space:pre-line"></div>`);
   b4.append(fl, flOut);
   $(".chg", fl).onclick = () => { OUTAGES_ROOT = null; flStat.textContent = "The next look-up asks for the folder again."; };
+  $(".add", fl).onclick = async () => { try { await gxAddRoot(); } catch(e){ if (e.name !== "AbortError") flStat.textContent = e.message; return; }
+    flStat.className = "status ok"; flStat.textContent = "Outage folders: " + gxRootList().map(x => x.name).join(" + "); };
   $(".btn", fl).onclick = async () => {
     if (!loaded){ flStat.className = "status err"; flStat.textContent = "Read the files first (step 1)."; return; }
     flStat.className = "status"; flOut.textContent = "";
